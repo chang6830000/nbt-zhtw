@@ -1,5 +1,5 @@
 diff --git a/src/gui.rs b/src/gui.rs
-index 88352ef..d87fcae 100644
+index 88352ef..141ac97 100644
 --- a/src/gui.rs
 +++ b/src/gui.rs
 @@ -87,6 +87,13 @@ fn look(ctx: &egui::Context) {
@@ -301,7 +301,7 @@ index 88352ef..d87fcae 100644
              }
              // run from inside the zip: Windows unpacks only the exe to a temp folder, the packages are not next to it
              _ if self.exe_dir.to_string_lossy().to_lowercase().contains("\\appdata\\local\\temp\\") => {
-@@ -1182,14 +1189,14 @@ impl App {
+@@ -1182,16 +1189,13 @@ impl App {
          if !fixes.is_empty() {
              // a Check that names the fix opens the list
              let open = (log.contains("click Fix iDrive controller") || crate::test_hook("NBT_GUI_FIXES").is_some()).then_some(true);
@@ -309,17 +309,21 @@ index 88352ef..d87fcae 100644
 +            egui::CollapsingHeader::new("問題修復：功能異常時才使用").open(open).show(ui, |ui| {
                  if g == Unit::Nbt {
 -                    ui.label(bold("iPhone keeps connecting and dropping (cable)", 14.5));
+-                    ui.label("1. Update the iPhone: iOS 27.2.1 dropped with other owners, for one of them iOS 27.3 ended it. 2. A very short data cable (about 20 cm), \
+-                        straight into the armrest USB port, no hub. 3. On the car's screen: hold BACK, press OPTION, Settings, Connections, Wired: tick \
+-                        Limit supplied power for connected device, plug in again. Still? Click Check with the iPhone just tried, then Save logs.");
 +                    ui.label(bold("iPhone 一直連上又斷線（有線）", 14.5));
-                     ui.label("1. Update the iPhone: iOS 27.2.1 dropped with other owners, for one of them iOS 27.3 ended it. 2. A very short data cable (about 20 cm), \
-                         straight into the armrest USB port, no hub. 3. On the car's screen: hold BACK, press OPTION, Settings, Connections, Wired: tick \
-                         Limit supplied power for connected device, plug in again. Still? Click Check with the iPhone just tried, then Save logs.");
++                    ui.label("1. 更新 iPhone：有其他車主在 iOS 27.2.1 會斷線，其中一位更新到 iOS 27.3 後解決。2. 使用很短的傳輸線（約 20 公分），直接插扶手箱 USB 埠，不要用集線器。3. 在車機螢幕：按住 BACK，按 OPTION，Settings、Connections、Wired：勾選 Limit supplied power for connected device，再重新插上。仍有問題？用剛試過的 iPhone 按「檢查」，再按「儲存紀錄」。");
                      ui.separator();
 -                    ui.label(bold("No sound in CarPlay or Android Auto", 14.5));
+-                    ui.label("On the car's screen: hold BACK, press OPTION, Settings, Sound, Playback method: choose Legacy (F6), then click Reboot head unit. \
+-                        Helped other owners; on some older NBT software it does not.");
 +                    ui.label(bold("CarPlay 或 Android Auto 沒有聲音", 14.5));
-                     ui.label("On the car's screen: hold BACK, press OPTION, Settings, Sound, Playback method: choose Legacy (F6), then click Reboot head unit. \
-                         Helped other owners; on some older NBT software it does not.");
++                    ui.label("在車機螢幕：按住 BACK，按 OPTION，Settings、Sound、Playback method：選 Legacy（F6），然後按「重新啟動車機」。對其他車主有效；部分較舊的 NBT 軟體無效。");
                      ui.separator();
-@@ -1218,14 +1225,14 @@ impl App {
+                 }
+                 for a in fixes {
+@@ -1218,14 +1222,14 @@ impl App {
                  });
              }
              if a.new {
@@ -337,7 +341,7 @@ index 88352ef..d87fcae 100644
                  }
                  Btn::Open(action, label) => {
                      // its author's installer, on this laptop: it connects, installs and removes by itself
-@@ -1239,7 +1246,7 @@ impl App {
+@@ -1239,7 +1243,7 @@ impl App {
                      if sure {
                          let key = first;
                          let armed = self.confirm == Some(key);
@@ -346,7 +350,7 @@ index 88352ef..d87fcae 100644
                          if armed {
                              b = b.fill(RED.gamma_multiply(0.6));
                          }
-@@ -1251,11 +1258,11 @@ impl App {
+@@ -1251,11 +1255,11 @@ impl App {
                      }
                  }
                  Btn::App => {
@@ -360,7 +364,7 @@ index 88352ef..d87fcae 100644
                          let no_ssh = { let g = self.s.lock().unwrap(); g.car.is_none() && g.searched && g.cable } && remote_target(&self.remote_addr, &self.remote_code).is_none();
                          if a.unit == Unit::Nbt && no_ssh {
                              // SSH closed (a stock NBT): the stick steps first, then the app goes on by itself
-@@ -1280,12 +1287,12 @@ impl App {
+@@ -1280,12 +1284,12 @@ impl App {
              ui.hyperlink_to(RichText::new(label).size(12.0), url);
          }
          if let Some(url) = a.page {
@@ -376,7 +380,7 @@ index 88352ef..d87fcae 100644
                  if a.url.is_empty() {
                      ui.label(RichText::new(a.by).size(12.0));
                  } else {
-@@ -1298,7 +1305,7 @@ impl App {
+@@ -1298,7 +1302,7 @@ impl App {
      /// a Remove / Undo button: asks once more before its job; true when the job should start now (Btn::App picks it)
      fn armed(&mut self, ui: &mut egui::Ui, key: &'static str, label: &str, action: &'static str, ctx: &egui::Context) -> bool {
          let armed = self.confirm == Some(key);
@@ -385,7 +389,7 @@ index 88352ef..d87fcae 100644
          if armed {
              b = b.fill(RED.gamma_multiply(0.35));
          }
-@@ -1332,7 +1339,7 @@ impl App {
+@@ -1332,7 +1336,7 @@ impl App {
  
      fn button(&mut self, ui: &mut egui::Ui, action: &'static str, label: &str, confirm: bool, ctx: &egui::Context) {
          let armed = self.confirm == Some(action);
@@ -394,7 +398,7 @@ index 88352ef..d87fcae 100644
          let mut b = egui::Button::new(text).min_size(egui::vec2(132.0, 34.0));
          if armed {
              b = b.fill(RED.gamma_multiply(0.35));
-@@ -1447,11 +1454,11 @@ impl eframe::App for App {
+@@ -1447,11 +1451,11 @@ impl eframe::App for App {
              }
              let g = self.group;
              let (title, about_it) = match self.tab {
@@ -411,7 +415,12 @@ index 88352ef..d87fcae 100644
                  _ => (g.short(), g.years()),
              };
              ui.horizontal(|ui| {
-@@ -1480,7 +1487,7 @@ impl eframe::App for App {
+@@ -1476,11 +1480,11 @@ impl eframe::App for App {
+                     }
+                     (None, _, true) => {
+                         ui.spinner();
+-                        ui.label("Working with the head unit...");
++                        ui.label("正在與車機通訊…");
                      }
                      (None, false, _) => {
                          ui.spinner();
@@ -420,7 +429,7 @@ index 88352ef..d87fcae 100644
                      }
                      (None, true, _) if bad_code => {
                          dot(ui, RED);
-@@ -1533,16 +1540,16 @@ impl eframe::App for App {
+@@ -1533,16 +1537,16 @@ impl eframe::App for App {
                              status(ui);
                              // user root, always: only its password is asked
                              ui.horizontal(|ui| {
@@ -440,7 +449,7 @@ index 88352ef..d87fcae 100644
                              };
                              egui::Frame::group(ui.style()).stroke(egui::Stroke::new(1.0, AMBER)).inner_margin(10.0).show(ui, |ui| {
                                  ui.set_width(ui.available_width());
-@@ -1557,7 +1564,7 @@ impl eframe::App for App {
+@@ -1557,7 +1561,7 @@ impl eframe::App for App {
                          let max = (ui.available_height() - below - if ours { 46.0 } else { 0.0 }).max(130.0);
                          egui::ScrollArea::vertical().id_salt(("apps", g.arg())).max_height(max).auto_shrink([false, true]).show(ui, |ui| {
                              self.apps_ui(ui, car.is_some(), &log, &ctx);
@@ -449,7 +458,7 @@ index 88352ef..d87fcae 100644
                                  for t in g.before() {
                                      ui.label(*t);
                                  }
-@@ -1569,9 +1576,9 @@ impl eframe::App for App {
+@@ -1569,9 +1573,9 @@ impl eframe::App for App {
                          });
                          if ours {
                              ui.horizontal_wrapped(|ui| {
@@ -462,16 +471,18 @@ index 88352ef..d87fcae 100644
                              });
                          }
                      });
-@@ -1685,7 +1692,7 @@ impl eframe::App for App {
+@@ -1685,8 +1689,8 @@ impl eframe::App for App {
              if log.is_empty() {
                  return;
              }
 -            egui::CollapsingHeader::new("Details").default_open(true).show(ui, |ui| {
+-                if ui.small_button("Copy details").clicked() {
 +            egui::CollapsingHeader::new("詳細資訊").default_open(true).show(ui, |ui| {
-                 if ui.small_button("Copy details").clicked() {
++                if ui.small_button("複製詳細資訊").clicked() {
                      ui.ctx().copy_text(log.to_string());
                  }
-@@ -1744,7 +1751,7 @@ fn field(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
+                 egui::ScrollArea::vertical().stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
+@@ -1744,7 +1748,7 @@ fn field(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
  fn secret(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32, show: &mut bool) {
      ui.horizontal(|ui| {
          text_box(ui, text, hint, width, !*show);
@@ -480,41 +491,74 @@ index 88352ef..d87fcae 100644
              *show = !*show;
          }
      });
-@@ -1949,26 +1956,26 @@ const MGU_STORE: &str = "https://github.com/robertnisipeanu/mgu-store";
+@@ -1949,44 +1953,28 @@ const MGU_STORE: &str = "https://github.com/robertnisipeanu/mgu-store";
  
  static APPS: [AppEntry; 27] = [
      app!("app-nbt", Nbt, "CarPlay + Android Auto", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
 -        "Apple CarPlay and Android Auto on the NBT screen, by cable or wireless, with the iDrive knob and the steering-wheel buttons.",
-+        "在 NBT 螢幕上使用 Apple CarPlay 與 Android Auto，支援有線或無線，可用 iDrive 旋鈕和方向盤按鍵操作。",
-         "Coding: REMOTE_HMI on in HU_NBT. Leave TERMINAL_UI as it is: switching it on turned the iDrive screen black in some cars. After Install the NBT restarts: keep the ignition on \
-         2 minutes. Then tick your phone once, also after an update: phone into the armrest USB port (iPhone unlocked, tap Trust), hold BACK, press OPTION, \
-         Settings > Connections > Wired. It adds its own program files; BMW's software stays as it is, and an older version stays \
-         next to the new one. Remove takes its files off and restarts the NBT."),
+-        "Coding: REMOTE_HMI on in HU_NBT. Leave TERMINAL_UI as it is: switching it on turned the iDrive screen black in some cars. After Install the NBT restarts: keep the ignition on \
+-        2 minutes. Then tick your phone once, also after an update: phone into the armrest USB port (iPhone unlocked, tap Trust), hold BACK, press OPTION, \
+-        Settings > Connections > Wired. It adds its own program files; BMW's software stays as it is, and an older version stays \
+-        next to the new one. Remove takes its files off and restarts the NBT."),
 -    app!("app-nbt-wireless", Nbt, "Wireless, no phone cable", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
 -        "Comes with CarPlay + Android Auto above. Needs a USB Wi-Fi stick. Works: TP-Link Archer T2U Nano, T3U, T3U Nano, Mercusys MA30N. Does not work: Archer T2U, T2U Plus, T2U v3, T3U Plus, T2UB Nano.",
-+    app!("app-nbt-wireless", Nbt, "無線連接，免接手機線", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
-+        "隨上方的 CarPlay + Android Auto 一併提供。需要 USB Wi-Fi 網卡。可用：TP-Link Archer T2U Nano、T3U、T3U Nano、Mercusys MA30N。不可用：Archer T2U、T2U Plus、T2U v3、T3U Plus、T2UB Nano。",
-         "New and still being tested by owners. Not sure which stick you have? Put it into this PC: Device Manager > the stick > Properties > Details > Hardware Ids. \
-         Right ones: VID_2357 with PID_011E (T2U Nano), PID_012D (T3U) or PID_012E (T3U Nano), or VID_2C4E with PID_010A (MA30N). SSH must work without the unlock stick (NBT Open SSH page > Make SSH permanent): the Wi-Fi stick needs its USB port. \
-         1. Wi-Fi stick straight into the armrest USB port, no hub, and it stays there. 2. Pair the phone with the car's Bluetooth; Bluetooth and Wi-Fi on in the phone. \
-         3. Hold BACK, press OPTION, Settings > Connections > Wireless: tick the phone. 4. Wait half a minute. From then on it connects by itself. \
-         Boxes sold as \"wireless CarPlay\" do not work in the NBT. The old wireless add-on (nbt-wireless) comes off by itself when you click Install above.",
+-        "New and still being tested by owners. Not sure which stick you have? Put it into this PC: Device Manager > the stick > Properties > Details > Hardware Ids. \
+-        Right ones: VID_2357 with PID_011E (T2U Nano), PID_012D (T3U) or PID_012E (T3U Nano), or VID_2C4E with PID_010A (MA30N). SSH must work without the unlock stick (NBT Open SSH page > Make SSH permanent): the Wi-Fi stick needs its USB port. \
+-        1. Wi-Fi stick straight into the armrest USB port, no hub, and it stays there. 2. Pair the phone with the car's Bluetooth; Bluetooth and Wi-Fi on in the phone. \
+-        3. Hold BACK, press OPTION, Settings > Connections > Wireless: tick the phone. 4. Wait half a minute. From then on it connects by itself. \
+-        Boxes sold as \"wireless CarPlay\" do not work in the NBT. The old wireless add-on (nbt-wireless) comes off by itself when you click Install above.",
 -        new: true, buy: Some(("Get the Wi-Fi stick: TP-Link Archer T3U Nano (AC1300)", ADAPTER)), btn: Btn::BuiltIn),
 -    app!("app-nbt-mynbt", Nbt, "myNBT Apps (pick yours)", "Kammelleon (myNBT-iD4-Apps)", MYNBT,
 -        "Apps under Vehicle information: performance dashboard, acceleration timer, trip and fuel, G-Force, temperatures, boost, tuning health, fault codes, xDrive.",
+-        "Coding: REMOTE_HMI on in HU_NBT; leave TERMINAL_UI as it is. Opens its author's own app manager on this laptop (checked, unchanged). In it: \
+-        Auto-connect finds the head unit, type its root password, Connect, pick an app, Install, Restart NBT; ignition on for 2 minutes \
+-        after that. Apps come off in the same manager. Leave its \"Android Auto and CarPlay\" alone: it would replace the CarPlay \
+-        installed here. Not yet tried by us next to our CarPlay.",
+-        new: true, btn: Btn::Open("mynbt-apps", "Open app manager")),
+-    app!("app-nbt-off", Nbt, "NBT restarts again and again", "esysmax", ESYSMAX,
+-        "First take the phone and the Wi-Fi stick out. Still restarting? Make this USB stick: with it in, iDrive starts without CarPlay.",
+-        "A FAT32 USB stick into this laptop, then the button: it adds one small file (disable_aacp.txt) and changes nothing else on the stick. In the car: stick into \
+-        the NBT's USB port, then click Reboot head unit (ENET cable, needs no SSH) or hold the volume knob until iDrive goes off and starts again. \
+-        No reaction? Lock the car, key away, 10 to 30 minutes. Then click Remove. Its authors have \
+-        not tried this stick in a car yet; without USB sticks and phone Remove works too as soon as iDrive stays on for a minute.",
+-        new: true, btn: Btn::Open("off-stick", "Make emergency stick")),
+-    app!("app-nbt-knob", Nbt, "iDrive controller fix", "esysmax", ESYSMAX,
+-        "Only if CarPlay works but the iDrive controller does nothing in it (older NBT software).",
+-        "Fix adds one setting line for the controller and restarts the NBT: then try the controller in CarPlay. \
+-        Undo takes the line out again and restarts.",
+-        btn: Btn::Pair(("knob-fix", "Fix"), ("knob-unfix", "Undo"))),
+-    app!("app-nbt-online", Nbt, "BMW online services", "esysmax", ESYSMAX,
+-        "Only if My BMW, remote lock, BMW Online or the automatic clock stopped after you opened SSH with the USB stick.",
+-        "The stick's unlock file stays on the NBT and blocks BMW's online connection. Fix stops it from starting and restarts \
+-        the NBT; CarPlay stays. It needs SSH on port 22 (Make SSH permanent) and stops if that is missing. Undo puts it back. \
+-        Owners fixed their cars this way; SSH gone afterwards = use the stick again.",
+-        new: true, btn: Btn::Pair(("online-fix", "Fix"), ("online-undo", "Undo"))),
++        "在 NBT 螢幕上使用 Apple CarPlay 與 Android Auto，支援有線或無線，可用 iDrive 旋鈕和方向盤按鍵操作。",
++        "編碼：在 HU_NBT 開啟 REMOTE_HMI。TERMINAL_UI 請維持原狀：有些車開啟後 iDrive 螢幕變黑。按「安裝」後 NBT 會重新啟動：電門保持開啟 2 分鐘。接著設定手機一次（更新後也要）：手機插入扶手箱 USB 埠（iPhone 解鎖並點「信任」），按住 BACK，按 OPTION，Settings > Connections > Wired 勾選手機。本工具只新增自己的程式檔案；BMW 原廠軟體維持不變，舊版本會與新版本並存。「移除」會刪除這些檔案並重新啟動 NBT。"),
++    app!("app-nbt-wireless", Nbt, "無線連接，免接手機線", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
++        "隨上方的 CarPlay + Android Auto 一併提供。需要 USB Wi-Fi 網卡。可用：TP-Link Archer T2U Nano、T3U、T3U Nano、Mercusys MA30N。不可用：Archer T2U、T2U Plus、T2U v3、T3U Plus、T2UB Nano。",
++        "新功能，仍在由車主測試中。不確定網卡型號？插到這台電腦：裝置管理員 > 該網卡 > 內容 > 詳細資料 > 硬體識別碼。正確的型號：VID_2357 搭配 PID_011E（T2U Nano）、PID_012D（T3U）或 PID_012E（T3U Nano），或 VID_2C4E 搭配 PID_010A（MA30N）。必須不靠解鎖隨身碟也能使用 SSH（NBT 開啟 SSH 頁面 > Make SSH permanent）：因為 Wi-Fi 網卡要占用那個 USB 埠。1. Wi-Fi 網卡直接插入扶手箱 USB 埠，不要用集線器，之後一直插著。2. 手機與車輛藍牙配對；手機開啟藍牙和 Wi-Fi。3. 按住 BACK，按 OPTION，Settings > Connections > Wireless：勾選手機。4. 等半分鐘。之後會自動連線。市售標榜「無線 CarPlay」的盒子在 NBT 上無法使用。舊的無線外掛（nbt-wireless）在你按上方「安裝」時會自動移除。",
 +        new: true, buy: Some(("購買 Wi-Fi 網卡：TP-Link Archer T3U Nano（AC1300）", ADAPTER)), btn: Btn::BuiltIn),
 +    app!("app-nbt-mynbt", Nbt, "myNBT 應用程式（自選）", "Kammelleon (myNBT-iD4-Apps)", MYNBT,
 +        "位於「車輛資訊」下的應用程式：性能儀表板、加速計時、旅程與油耗、G 值、溫度、增壓、改裝健康狀態、故障碼、xDrive。",
-         "Coding: REMOTE_HMI on in HU_NBT; leave TERMINAL_UI as it is. Opens its author's own app manager on this laptop (checked, unchanged). In it: \
-         Auto-connect finds the head unit, type its root password, Connect, pick an app, Install, Restart NBT; ignition on for 2 minutes \
-         after that. Apps come off in the same manager. Leave its \"Android Auto and CarPlay\" alone: it would replace the CarPlay \
-         installed here. Not yet tried by us next to our CarPlay.",
--        new: true, btn: Btn::Open("mynbt-apps", "Open app manager")),
++        "編碼：在 HU_NBT 開啟 REMOTE_HMI；TERMINAL_UI 維持原狀。會在這台筆電開啟原作者的應用程式管理員（已驗證、未修改）。在裡面：按 Auto-connect 尋找車機，輸入 root 密碼，按 Connect，選擇應用程式，按 Install，再按 Restart NBT；之後電門保持開啟 2 分鐘。移除應用程式也在同一個管理員操作。不要動它的「Android Auto and CarPlay」：那會取代這裡安裝的 CarPlay。我們尚未測試它與本 CarPlay 並用。",
 +        new: true, btn: Btn::Open("mynbt-apps", "開啟應用程式管理員")),
-     app!("app-nbt-off", Nbt, "NBT restarts again and again", "esysmax", ESYSMAX,
-         "First take the phone and the Wi-Fi stick out. Still restarting? Make this USB stick: with it in, iDrive starts without CarPlay.",
-         "A FAT32 USB stick into this laptop, then the button: it adds one small file (disable_aacp.txt) and changes nothing else on the stick. In the car: stick into \
-@@ -2026,12 +2033,12 @@ static APPS: [AppEntry; 27] = [
++    app!("app-nbt-off", Nbt, "NBT 不斷重新啟動", "esysmax", ESYSMAX,
++        "先拔掉手機和 Wi-Fi 網卡。仍然一直重啟？製作這支 USB 隨身碟：插著它時，iDrive 啟動時不會載入 CarPlay。",
++        "在這台筆電插入 FAT32 格式的 USB 隨身碟，再按按鈕：只會新增一個小檔案（disable_aacp.txt），隨身碟其他內容不變。車上：隨身碟插入 NBT 的 USB 埠，然後按「重新啟動車機」（需 ENET 網路線，不需 SSH），或按住音量旋鈕直到 iDrive 關閉並重新啟動。沒有反應？鎖車、鑰匙遠離，等 10 到 30 分鐘。之後按「移除」。原作者尚未在實車上測試過這支隨身碟；不插任何隨身碟和手機時，只要 iDrive 能維持開機一分鐘，「移除」也能使用。",
++        new: true, btn: Btn::Open("off-stick", "製作緊急隨身碟")),
++    app!("app-nbt-knob", Nbt, "iDrive 旋鈕修復", "esysmax", ESYSMAX,
++        "僅適用於 CarPlay 正常、但 iDrive 旋鈕在其中無作用時（較舊的 NBT 軟體）。",
++        "「修復」會新增一行旋鈕設定並重新啟動 NBT：之後在 CarPlay 中試試旋鈕。「復原」會刪除該行並重新啟動。",
++        btn: Btn::Pair(("knob-fix", "修復"), ("knob-unfix", "復原"))),
++    app!("app-nbt-online", Nbt, "BMW 線上服務", "esysmax", ESYSMAX,
++        "僅適用於用 USB 隨身碟開啟 SSH 後，My BMW、遠端上鎖、BMW Online 或自動對時失效時。",
++        "隨身碟的解鎖檔會留在 NBT 上，並阻擋 BMW 的線上連線。「修復」會停止它啟動並重新啟動 NBT；CarPlay 會保留。需要連接埠 22 的 SSH（Make SSH permanent），沒有的話會停止執行。「復原」可改回原狀。有車主用此方法修好；若之後 SSH 消失，請再用一次隨身碟。",
++        new: true, btn: Btn::Pair(("online-fix", "修復"), ("online-undo", "復原"))),
+     app!("app-evo-ssh", Evo, "Turn SSH on (once per car)", "Xayanix (nbt-evo-ssh-unlocker)", "https://github.com/Xayanix/nbt-evo-ssh-unlocker",
+         "Its author's tool turns root SSH on over the ENET cable. NBT EVO software 007.xxx only: the app checks that first.",
+         "The app first reads the head unit's software version (read only): anything but 007.xxx is refused, because the \
+@@ -2026,12 +2014,12 @@ static APPS: [AppEntry; 27] = [
          My Vehicle > HUD Plus > tick HUD+ Enable. Untick it before you update or remove. Remove moves it aside (its settings \
          are kept) and restarts iDrive.",
          new: true, app: Some("hudplus")),
@@ -529,7 +573,7 @@ index 88352ef..d87fcae 100644
      app!("app-en-aa", EntryNav2, "Android Auto", "Jiraiya43 (EntryNav2-Android-Auto)", ENTRYNAV2,
          "Android Auto on the EntryNav2 screen.",
          "Plug the Android phone into the car's USB port. Can sit next to Apple CarPlay. If Android Auto runs, stop it first in \
-@@ -2073,7 +2080,7 @@ static APPS: [AppEntry; 27] = [
+@@ -2073,7 +2061,7 @@ static APPS: [AppEntry; 27] = [
          restart the head unit: answer y. Then the Store tile is under Apps on the screen. Remove takes off everything the \
          Store put on the head unit (it lists it and asks first). Once a day the Store sends an anonymous usage count: \
          Store > Settings > Share usage statistics turns it off.",
@@ -538,7 +582,7 @@ index 88352ef..d87fcae 100644
      app!("app-mgu-redline", Mgu, "Redline, G-Force, timers, dyno", "cauliflowermossgrape (idrive7-apps)", IDRIVE7_APPS,
          "Rev bar and shift lights (also on the HUD), G-meter, 0-100 and drag timers, virtual dyno, brake test, oil warm-up guide.",
          "In the Store (source idrive7-apps), iDrive 7. They draw at 60 frames a second with their own renderer. Use them \
-@@ -2117,7 +2124,7 @@ impl Unit {
+@@ -2117,7 +2105,7 @@ impl Unit {
      }
      fn note(self) -> &'static str {
          match self {
@@ -547,7 +591,7 @@ index 88352ef..d87fcae 100644
              Unit::Evo => "ENET cable. SSH closed? One of the first two rows turns it on; \
                  SSH already open: its root password below.",
              Unit::EntryNav2 => "ENET cable. SSH must already be open. The app logs in by itself with EntryNav2's default password; another one (from BMW or your SSH unlock): type it below.",
-@@ -2127,7 +2134,7 @@ impl Unit {
+@@ -2127,7 +2115,7 @@ impl Unit {
      }
      fn years(self) -> &'static str {
          match self {
@@ -556,3 +600,22 @@ index 88352ef..d87fcae 100644
              Unit::EntryNav2 => "iDrive 6 Entry, F and G series", Unit::Mgu => "most G series from 2019",
          }
      }
+@@ -2135,12 +2123,12 @@ impl Unit {
+     fn before(self) -> &'static [&'static str] {
+         match self {
+             Unit::Nbt => &[
+-                "1. Windows laptop on its charger, ENET cable from the laptop to the car's OBD port.",
+-                "2. Car battery good (or a charger on it), ignition ON, iDrive fully started.",
+-                "3. SSH open: the NBT Open SSH page (HU Tool unlock file on a USB stick in the NBT's USB port, armrest), or FeatureInstaller (FC).",
+-                "4. Coding: REMOTE_HMI on in HU_NBT (E-Sys; save the old coding first). Leave TERMINAL_UI as it is: switching it on turned the iDrive screen black in some cars.",
+-                "5. Click Check first, then Install on your app. Keep the ignition on 2 minutes after the restart.",
+-                "6. Stick out, iPhone in (unlocked), tap Trust. First connection up to 3 minutes.",
++                "1. Windows 筆電接上充電器，ENET 網路線從筆電接到車上的 OBD 埠。",
++                "2. 車輛電瓶狀況良好（或接上充電器），電門開啟（ignition ON），iDrive 完全啟動。",
++                "3. SSH 已開啟：使用「NBT 開啟 SSH」頁面（HU Tool 解鎖檔放在 USB 隨身碟，插入扶手箱的 NBT USB 埠），或使用 FeatureInstaller（FC）。",
++                "4. 編碼：在 HU_NBT 開啟 REMOTE_HMI（E-Sys；先備份原編碼）。TERMINAL_UI 維持原狀：有些車開啟後 iDrive 螢幕變黑。",
++                "5. 先按「檢查」，再按要安裝項目的「安裝」。重新啟動後電門保持開啟 2 分鐘。",
++                "6. 拔掉隨身碟，插入 iPhone（解鎖狀態），點「信任」。第一次連線最多需 3 分鐘。",
+             ],
+             Unit::Evo => &[
+                 "1. Windows laptop on its charger, ENET cable to the car's OBD port. Car battery good, ignition ON, iDrive fully started.",
