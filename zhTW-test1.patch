@@ -1,5 +1,5 @@
 diff --git a/src/gui.rs b/src/gui.rs
-index 88352ef..1f74781 100644
+index 88352ef..d87fcae 100644
 --- a/src/gui.rs
 +++ b/src/gui.rs
 @@ -87,6 +87,13 @@ fn look(ctx: &egui::Context) {
@@ -16,7 +16,12 @@ index 88352ef..1f74781 100644
      ctx.set_fonts(fonts);
  }
  
-@@ -118,9 +125,9 @@ fn update_ui(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+@@ -114,13 +121,13 @@ fn update_ui(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+         link(ui, &format!("Version {v} is out: download it"), LATEST);
+         return;
+     }
+-    if ui.add_enabled(now != Update::Looking, egui::Button::new("Check for updates")).clicked() {
++    if ui.add_enabled(now != Update::Looking, egui::Button::new("檢查更新")).clicked() {
          look_for_update(update, ui.ctx());
      }
      ui.label(RichText::new(match now {
@@ -287,9 +292,21 @@ index 88352ef..1f74781 100644
          ui.label(RichText::new("Optional: with the key from an earlier job on that car, the app logs in only to that head unit. Every job shows the key in Details.").weak().size(12.5));
          ui.label(RichText::new("Any remote-desktop app the customer already has works too: they share the code, you connect.").weak().size(12.5));
      }
-@@ -1184,12 +1191,12 @@ impl App {
+@@ -1154,7 +1161,7 @@ impl App {
+         let packages = self.s.lock().unwrap().packages; // None: still looking (a few seconds): no line yet
+         match packages {
+             Some(n) if n == total => {
+-                ui.label(RichText::new("Ready for the car without internet. Only HUD Plus, the Open buttons and the CIC stick download the first time: click those at home.").small().color(GREEN));
++                ui.label(RichText::new("沒有網路也可以上車使用。只有 HUD Plus、各個「開啟」按鈕和 CIC 隨身碟第一次需要下載：請先在家按一次。").small().color(GREEN));
+             }
+             // run from inside the zip: Windows unpacks only the exe to a temp folder, the packages are not next to it
+             _ if self.exe_dir.to_string_lossy().to_lowercase().contains("\\appdata\\local\\temp\\") => {
+@@ -1182,14 +1189,14 @@ impl App {
+         if !fixes.is_empty() {
+             // a Check that names the fix opens the list
              let open = (log.contains("click Fix iDrive controller") || crate::test_hook("NBT_GUI_FIXES").is_some()).then_some(true);
-             egui::CollapsingHeader::new("Fixes: only if something does not work").open(open).show(ui, |ui| {
+-            egui::CollapsingHeader::new("Fixes: only if something does not work").open(open).show(ui, |ui| {
++            egui::CollapsingHeader::new("問題修復：功能異常時才使用").open(open).show(ui, |ui| {
                  if g == Unit::Nbt {
 -                    ui.label(bold("iPhone keeps connecting and dropping (cable)", 14.5));
 +                    ui.label(bold("iPhone 一直連上又斷線（有線）", 14.5));
@@ -329,6 +346,20 @@ index 88352ef..1f74781 100644
                          if armed {
                              b = b.fill(RED.gamma_multiply(0.6));
                          }
+@@ -1251,11 +1258,11 @@ impl App {
+                     }
+                 }
+                 Btn::App => {
+-                    if self.armed(ui, a.id, "Remove", "uninstall", ctx) {
++                    if self.armed(ui, a.id, "移除", "uninstall", ctx) {
+                         self.pick(a);
+                         self.start("uninstall", ctx);
+                     }
+-                    if ui.add(Self::go("Install", 96.0, main)).clicked() {
++                    if ui.add(Self::go("安裝", 96.0, main)).clicked() {
+                         let no_ssh = { let g = self.s.lock().unwrap(); g.car.is_none() && g.searched && g.cable } && remote_target(&self.remote_addr, &self.remote_code).is_none();
+                         if a.unit == Unit::Nbt && no_ssh {
+                             // SSH closed (a stock NBT): the stick steps first, then the app goes on by itself
 @@ -1280,12 +1287,12 @@ impl App {
              ui.hyperlink_to(RichText::new(label).size(12.0), url);
          }
@@ -336,7 +367,8 @@ index 88352ef..1f74781 100644
 -            ui.hyperlink_to(RichText::new("Project page").size(12.0), url);
 +            ui.hyperlink_to(RichText::new("專案頁面").size(12.0), url);
          }
-         egui::CollapsingHeader::new(RichText::new("In the car").size(12.0)).id_salt(a.id).default_open(crate::test_hook("NBT_GUI_INCAR").as_deref() == Some(a.id)).show(ui, |ui| {
+-        egui::CollapsingHeader::new(RichText::new("In the car").size(12.0)).id_salt(a.id).default_open(crate::test_hook("NBT_GUI_INCAR").as_deref() == Some(a.id)).show(ui, |ui| {
++        egui::CollapsingHeader::new(RichText::new("車上操作").size(12.0)).id_salt(a.id).default_open(crate::test_hook("NBT_GUI_INCAR").as_deref() == Some(a.id)).show(ui, |ui| {
              ui.add(egui::Label::new(RichText::new(a.car).size(12.5)).wrap());
              ui.horizontal_wrapped(|ui| {
 -                ui.label(RichText::new("Made by").size(12.0).weak());
@@ -379,12 +411,148 @@ index 88352ef..1f74781 100644
                  _ => (g.short(), g.years()),
              };
              ui.horizontal(|ui| {
-@@ -1570,7 +1577,7 @@ impl eframe::App for App {
+@@ -1480,7 +1487,7 @@ impl eframe::App for App {
+                     }
+                     (None, false, _) => {
+                         ui.spinner();
+-                        ui.label("Looking for the head unit...");
++                        ui.label("正在尋找車機…");
+                     }
+                     (None, true, _) if bad_code => {
+                         dot(ui, RED);
+@@ -1533,16 +1540,16 @@ impl eframe::App for App {
+                             status(ui);
+                             // user root, always: only its password is asked
+                             ui.horizontal(|ui| {
+-                                ui.label("Root password").on_hover_text("User root. The password that came with your SSH unlock.");
++                                ui.label("Root 密碼").on_hover_text("使用者 root。密碼為你的 SSH 解鎖所附的那組。");
+                                 ui.add_enabled_ui(!running, |ui| secret(ui, &mut self.password, "from your SSH unlock", 200.0, &mut self.show_password));
+-                                ui.add_enabled(!running, egui::Checkbox::new(&mut self.remember, "Remember"));
++                                ui.add_enabled(!running, egui::Checkbox::new(&mut self.remember, "記住"));
+                             });
+                         });
+                         if !running && code.is_none() {
+                             let next = if car.is_some() {
+                                 "Next: click Check. It reads your head unit and says what to do."
+                             } else {
+-                                "Not sure which head unit you have? Cable in, then click Check: the app finds out and opens its page."
++                                "不確定車機型號？接上網路線後按「檢查」，程式會自動判斷並開啟對應頁面。"
+                             };
+                             egui::Frame::group(ui.style()).stroke(egui::Stroke::new(1.0, AMBER)).inner_margin(10.0).show(ui, |ui| {
+                                 ui.set_width(ui.available_width());
+@@ -1557,7 +1564,7 @@ impl eframe::App for App {
+                         let max = (ui.available_height() - below - if ours { 46.0 } else { 0.0 }).max(130.0);
+                         egui::ScrollArea::vertical().id_salt(("apps", g.arg())).max_height(max).auto_shrink([false, true]).show(ui, |ui| {
+                             self.apps_ui(ui, car.is_some(), &log, &ctx);
+-                            egui::CollapsingHeader::new("Before you start").id_salt(("before", g.arg())).show(ui, |ui| {
++                            egui::CollapsingHeader::new("開始之前").id_salt(("before", g.arg())).show(ui, |ui| {
+                                 for t in g.before() {
+                                     ui.label(*t);
+                                 }
+@@ -1569,9 +1576,9 @@ impl eframe::App for App {
+                         });
                          if ours {
                              ui.horizontal_wrapped(|ui| {
-                                 self.button(ui, "check", "Check", false, &ctx);
+-                                self.button(ui, "check", "Check", false, &ctx);
 -                                self.button(ui, "reboot", "Reboot head unit", true, &ctx);
+-                                self.button(ui, "logs", "Save logs", false, &ctx);
++                                self.button(ui, "check", "檢查", false, &ctx);
 +                                self.button(ui, "reboot", "重新啟動車機", true, &ctx);
-                                 self.button(ui, "logs", "Save logs", false, &ctx);
++                                self.button(ui, "logs", "儲存紀錄", false, &ctx);
                              });
                          }
+                     });
+@@ -1685,7 +1692,7 @@ impl eframe::App for App {
+             if log.is_empty() {
+                 return;
+             }
+-            egui::CollapsingHeader::new("Details").default_open(true).show(ui, |ui| {
++            egui::CollapsingHeader::new("詳細資訊").default_open(true).show(ui, |ui| {
+                 if ui.small_button("Copy details").clicked() {
+                     ui.ctx().copy_text(log.to_string());
+                 }
+@@ -1744,7 +1751,7 @@ fn field(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
+ fn secret(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32, show: &mut bool) {
+     ui.horizontal(|ui| {
+         text_box(ui, text, hint, width, !*show);
+-        if ui.button(if *show { "Hide" } else { "Show" }).clicked() {
++        if ui.button(if *show { "隱藏" } else { "顯示" }).clicked() {
+             *show = !*show;
+         }
+     });
+@@ -1949,26 +1956,26 @@ const MGU_STORE: &str = "https://github.com/robertnisipeanu/mgu-store";
+ 
+ static APPS: [AppEntry; 27] = [
+     app!("app-nbt", Nbt, "CarPlay + Android Auto", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
+-        "Apple CarPlay and Android Auto on the NBT screen, by cable or wireless, with the iDrive knob and the steering-wheel buttons.",
++        "在 NBT 螢幕上使用 Apple CarPlay 與 Android Auto，支援有線或無線，可用 iDrive 旋鈕和方向盤按鍵操作。",
+         "Coding: REMOTE_HMI on in HU_NBT. Leave TERMINAL_UI as it is: switching it on turned the iDrive screen black in some cars. After Install the NBT restarts: keep the ignition on \
+         2 minutes. Then tick your phone once, also after an update: phone into the armrest USB port (iPhone unlocked, tap Trust), hold BACK, press OPTION, \
+         Settings > Connections > Wired. It adds its own program files; BMW's software stays as it is, and an older version stays \
+         next to the new one. Remove takes its files off and restarts the NBT."),
+-    app!("app-nbt-wireless", Nbt, "Wireless, no phone cable", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
+-        "Comes with CarPlay + Android Auto above. Needs a USB Wi-Fi stick. Works: TP-Link Archer T2U Nano, T3U, T3U Nano, Mercusys MA30N. Does not work: Archer T2U, T2U Plus, T2U v3, T3U Plus, T2UB Nano.",
++    app!("app-nbt-wireless", Nbt, "無線連接，免接手機線", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
++        "隨上方的 CarPlay + Android Auto 一併提供。需要 USB Wi-Fi 網卡。可用：TP-Link Archer T2U Nano、T3U、T3U Nano、Mercusys MA30N。不可用：Archer T2U、T2U Plus、T2U v3、T3U Plus、T2UB Nano。",
+         "New and still being tested by owners. Not sure which stick you have? Put it into this PC: Device Manager > the stick > Properties > Details > Hardware Ids. \
+         Right ones: VID_2357 with PID_011E (T2U Nano), PID_012D (T3U) or PID_012E (T3U Nano), or VID_2C4E with PID_010A (MA30N). SSH must work without the unlock stick (NBT Open SSH page > Make SSH permanent): the Wi-Fi stick needs its USB port. \
+         1. Wi-Fi stick straight into the armrest USB port, no hub, and it stays there. 2. Pair the phone with the car's Bluetooth; Bluetooth and Wi-Fi on in the phone. \
+         3. Hold BACK, press OPTION, Settings > Connections > Wireless: tick the phone. 4. Wait half a minute. From then on it connects by itself. \
+         Boxes sold as \"wireless CarPlay\" do not work in the NBT. The old wireless add-on (nbt-wireless) comes off by itself when you click Install above.",
+-        new: true, buy: Some(("Get the Wi-Fi stick: TP-Link Archer T3U Nano (AC1300)", ADAPTER)), btn: Btn::BuiltIn),
+-    app!("app-nbt-mynbt", Nbt, "myNBT Apps (pick yours)", "Kammelleon (myNBT-iD4-Apps)", MYNBT,
+-        "Apps under Vehicle information: performance dashboard, acceleration timer, trip and fuel, G-Force, temperatures, boost, tuning health, fault codes, xDrive.",
++        new: true, buy: Some(("購買 Wi-Fi 網卡：TP-Link Archer T3U Nano（AC1300）", ADAPTER)), btn: Btn::BuiltIn),
++    app!("app-nbt-mynbt", Nbt, "myNBT 應用程式（自選）", "Kammelleon (myNBT-iD4-Apps)", MYNBT,
++        "位於「車輛資訊」下的應用程式：性能儀表板、加速計時、旅程與油耗、G 值、溫度、增壓、改裝健康狀態、故障碼、xDrive。",
+         "Coding: REMOTE_HMI on in HU_NBT; leave TERMINAL_UI as it is. Opens its author's own app manager on this laptop (checked, unchanged). In it: \
+         Auto-connect finds the head unit, type its root password, Connect, pick an app, Install, Restart NBT; ignition on for 2 minutes \
+         after that. Apps come off in the same manager. Leave its \"Android Auto and CarPlay\" alone: it would replace the CarPlay \
+         installed here. Not yet tried by us next to our CarPlay.",
+-        new: true, btn: Btn::Open("mynbt-apps", "Open app manager")),
++        new: true, btn: Btn::Open("mynbt-apps", "開啟應用程式管理員")),
+     app!("app-nbt-off", Nbt, "NBT restarts again and again", "esysmax", ESYSMAX,
+         "First take the phone and the Wi-Fi stick out. Still restarting? Make this USB stick: with it in, iDrive starts without CarPlay.",
+         "A FAT32 USB stick into this laptop, then the button: it adds one small file (disable_aacp.txt) and changes nothing else on the stick. In the car: stick into \
+@@ -2026,12 +2033,12 @@ static APPS: [AppEntry; 27] = [
+         My Vehicle > HUD Plus > tick HUD+ Enable. Untick it before you update or remove. Remove moves it aside (its settings \
+         are kept) and restarts iDrive.",
+         new: true, app: Some("hudplus")),
+-    app!("app-evo-id6", Evo, "ID6 Apps (pick yours)", "CalgonDD (Custom-ID6-Apps)", ID6APPS,
++    app!("app-evo-id6", Evo, "ID6 應用程式（自選）", "CalgonDD (Custom-ID6-Apps)", ID6APPS,
+         "18 apps under My Vehicle, 36 looks: boost, shift light, temperatures, tyres, fault codes, service history, 0-100 timer and more. iDrive 6.",
+         "Opens its author's own installer on this laptop (checked, unchanged; about 780 MB the first time, so click it once at home). In it: Find car (it fills in \
+         the password and the screen size), add your apps, Install, then restart iDrive with the volume knob. Apps \
+         come off in the same installer. Leave Strobe (MStrobe) and MApps off: they flash the car's outside lights. xDrive and DPF are test versions that change things on the car (xDrive, particle filter).",
+-        new: true, btn: Btn::Open("id6-installer", "Open installer")),
++        new: true, btn: Btn::Open("id6-installer", "開啟安裝程式")),
+     app!("app-en-aa", EntryNav2, "Android Auto", "Jiraiya43 (EntryNav2-Android-Auto)", ENTRYNAV2,
+         "Android Auto on the EntryNav2 screen.",
+         "Plug the Android phone into the car's USB port. Can sit next to Apple CarPlay. If Android Auto runs, stop it first in \
+@@ -2073,7 +2080,7 @@ static APPS: [AppEntry; 27] = [
+         restart the head unit: answer y. Then the Store tile is under Apps on the screen. Remove takes off everything the \
+         Store put on the head unit (it lists it and asks first). Once a day the Store sends an anonymous usage count: \
+         Store > Settings > Share usage statistics turns it off.",
+-        new: true, btn: Btn::Pair(("mgu-first-install", "Open installer"), ("mgu-uninstall", "Remove"))),
++        new: true, btn: Btn::Pair(("mgu-first-install", "開啟安裝程式"), ("mgu-uninstall", "移除"))),
+     app!("app-mgu-redline", Mgu, "Redline, G-Force, timers, dyno", "cauliflowermossgrape (idrive7-apps)", IDRIVE7_APPS,
+         "Rev bar and shift lights (also on the HUD), G-meter, 0-100 and drag timers, virtual dyno, brake test, oil warm-up guide.",
+         "In the Store (source idrive7-apps), iDrive 7. They draw at 60 frames a second with their own renderer. Use them \
+@@ -2117,7 +2124,7 @@ impl Unit {
+     }
+     fn note(self) -> &'static str {
+         match self {
+-            Unit::Nbt => "BMW and MINI. ENET cable. SSH closed? Install opens it with a USB stick.",
++            Unit::Nbt => "BMW 與 MINI。使用 ENET 網路線。SSH 未開啟？按「安裝」會用 USB 隨身碟開啟。",
+             Unit::Evo => "ENET cable. SSH closed? One of the first two rows turns it on; \
+                 SSH already open: its root password below.",
+             Unit::EntryNav2 => "ENET cable. SSH must already be open. The app logs in by itself with EntryNav2's default password; another one (from BMW or your SSH unlock): type it below.",
+@@ -2127,7 +2134,7 @@ impl Unit {
+     }
+     fn years(self) -> &'static str {
+         match self {
+-            Unit::Nbt => "iDrive 4, 2013 to 2016", Unit::Evo => "iDrive 5 and 6, 2016 to 2019; some iDrive 4",
++            Unit::Nbt => "iDrive 4，2013 至 2016 年", Unit::Evo => "iDrive 5 and 6, 2016 to 2019; some iDrive 4",
+             Unit::EntryNav2 => "iDrive 6 Entry, F and G series", Unit::Mgu => "most G series from 2019",
+         }
+     }
