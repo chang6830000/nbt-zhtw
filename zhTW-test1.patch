@@ -1,0 +1,390 @@
+diff --git a/src/gui.rs b/src/gui.rs
+index 88352ef..1f74781 100644
+--- a/src/gui.rs
++++ b/src/gui.rs
+@@ -87,6 +87,13 @@ fn look(ctx: &egui::Context) {
+         }
+         fonts.families.insert(family, names);
+     }
++    // 繁體中文：以微軟正黑體作為後備字型
++    if let Ok(data) = std::fs::read(dir.join("msjh.ttc")) {
++        fonts.font_data.insert("msjh".into(), Arc::new(egui::FontData::from_owned(data)));
++        for names in fonts.families.values_mut() {
++            names.push("msjh".into());
++        }
++    }
+     ctx.set_fonts(fonts);
+ }
+ 
+@@ -118,9 +125,9 @@ fn update_ui(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+         look_for_update(update, ui.ctx());
+     }
+     ui.label(RichText::new(match now {
+-        Update::Looking => "Looking...",
+-        Update::NoAnswer => "No answer from GitHub: internet on?",
+-        _ => "You have the newest version.",
++        Update::Looking => "檢查中…",
++        Update::NoAnswer => "GitHub 沒有回應：有連上網路嗎？",
++        _ => "已是最新版本。",
+     }).weak().size(12.0));
+ }
+ 
+@@ -147,7 +154,7 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+             ui.set_width(ui.available_width());
+             ui.horizontal_wrapped(|ui| {
+                 ui.label(RichText::new(format!("NBT CarPlay {}", env!("CARGO_PKG_VERSION"))).strong().size(16.0));
+-                ui.label("free installer by");
++                ui.label("免費安裝工具，作者：");
+                 if ui.link(RichText::new("esysmax.com").size(16.0)).on_hover_text(ESYSMAX).clicked() {
+                     let _ = crate::system_cmd("explorer.exe").arg(ESYSMAX).spawn();
+                 }
+@@ -177,12 +184,12 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+                 GPL-3.0-only, NO WARRANTY; see LICENSE.").weak());
+         });
+         ui.add_space(6.0);
+-        ui.label(RichText::new("Fixes and tools by esysmax").strong());
++        ui.label(RichText::new("esysmax 提供的修正與工具").strong());
+         ui.label("iDrive controller fix · BMW online services fix · Make SD card, Make it normal again · Wi-Fi list and one-click set-up for the Radxa · \
+             Install for someone · Check, with a code and the next step for every error");
+         ui.add_space(6.0);
+-        ui.label(RichText::new("Credits: what runs in the car is their work").strong());
+-        ui.label(RichText::new("This app only installs it, unchanged. If it helps you, give their projects a star on GitHub.").weak());
++        ui.label(RichText::new("致謝：車上執行的程式是他們的作品").strong());
++        ui.label(RichText::new("本工具只負責原封不動地安裝。如果對你有幫助，請到 GitHub 給他們的專案一顆星。").weak());
+         egui::Grid::new("credits").num_columns(2).spacing([10.0, 3.0]).show(ui, |ui| {
+             const EVO_SSH: &str = "https://github.com/Xayanix/nbt-evo-ssh-unlocker";
+             for (unit, rows) in [
+@@ -228,7 +235,7 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+             }
+         });
+         ui.add_space(8.0);
+-        ui.label(RichText::new("Licences").strong());
++        ui.label(RichText::new("授權條款").strong());
+         egui::CollapsingHeader::new("This installer: GPL-3.0-only").id_salt("lic-self").show(ui, |ui| {
+             ui.label("This installer is free software under the GNU General Public License version 3 (GPL-3.0-only); its source \
+                 comes with it. The packages it installs are not part of it: the download carries each project's official release \
+@@ -716,7 +723,7 @@ impl App {
+         ui.add_enabled_ui(!running, |ui| {
+             egui::Frame::group(ui.style()).inner_margin(10.0).show(ui, |ui| {
+                 ui.set_width(ui.available_width());
+-                step(ui, "1", "SD card into this laptop, other USB sticks out. The Radxa needs your home Wi-Fi once, for its setup. The car's Wi-Fi it makes by itself.");
++                step(ui, "1", "將 SD 卡插入這台筆電，並拔掉其他 USB 隨身碟。Radxa 設定時需要連一次你家的 Wi-Fi；車上的 Wi-Fi 它會自己建立。");
+                 if ui.checkbox(&mut self.wifi_auto, "Use this laptop's Wi-Fi").changed() {
+                     self.wifi_note = None;
+                     self.wifi.clear();
+@@ -745,7 +752,7 @@ impl App {
+                 }
+                 egui::Grid::new("wifi").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                     if !self.wifi_auto && !self.wifi_saved.is_empty() {
+-                        ui.label("Saved on this laptop");
++                        ui.label("已儲存在這台筆電");
+                         egui::ComboBox::from_id_salt("wifi-saved").width(240.0).selected_text("Pick your home Wi-Fi").show_ui(ui, |ui| {
+                             for (name, pw) in &self.wifi_saved {
+                                 if ui.selectable_label(self.wifi == *name, name).clicked() {
+@@ -756,15 +763,15 @@ impl App {
+                         });
+                         ui.end_row();
+                     }
+-                    ui.label("Wi-Fi name");
++                    ui.label("Wi-Fi 名稱");
+                     ui.add_enabled_ui(!self.wifi_auto, |ui| field(ui, &mut self.wifi, if self.wifi_auto { "looking..." } else { "" }, 240.0));
+                     ui.end_row();
+-                    ui.label("Wi-Fi password");
++                    ui.label("Wi-Fi 密碼");
+                     secret(ui, &mut self.wifi_pw, "", 240.0, &mut self.show_wifi_pw);
+                     ui.end_row();
+                 });
+                 if !self.wifi_auto && !self.wifi.trim().is_empty() && !self.wifi_saved.is_empty() && !self.wifi_saved.iter().any(|(n, _)| n == self.wifi.trim()) {
+-                    ui.colored_label(AMBER, "This laptop does not know this Wi-Fi. It must be your real home Wi-Fi, spelled exactly, or the Radxa is not found later.");
++                    ui.colored_label(AMBER, "這台筆電沒有這個 Wi-Fi 的紀錄。必須是你家實際的 Wi-Fi，名稱要完全一致，否則之後會找不到 Radxa。");
+                 }
+                 step(ui, "2", "Make SD card: it downloads the Radxa's system (1.4 GB, once), checks it and writes it with your Wi-Fi. Windows asks \
+                     to allow the app: Yes. Windows asks to format the card: Cancel.");
+@@ -773,7 +780,7 @@ impl App {
+                     let armed = self.confirm == Some("radxa-make");
+                     let text = match &self.card {
+                         Ok(name) if armed => format!("Erases {name} - click again"),
+-                        _ => "Make SD card".into(),
++                        _ => "製作 SD 卡".into(),
+                     };
+                     let b = egui::Button::new(RichText::new(text).strong().color(Color32::WHITE))
+                         .fill(if armed { RED.gamma_multiply(0.6) } else { BLUE }).min_size(egui::vec2(180.0, 34.0));
+@@ -788,19 +795,19 @@ impl App {
+                         }
+                     }
+                     if ui.add_enabled(known, egui::Button::new("Only add the Wi-Fi").min_size(egui::vec2(140.0, 28.0)))
+-                        .on_hover_text("The card has the Radxa's system already and never started: nothing is erased.").clicked() {
++                        .on_hover_text("卡片已有 Radxa 系統且從未啟動過：不會清除任何資料。").clicked() {
+                         self.start("radxa-sd", ctx);
+                     }
+                     let armed = self.confirm == Some("stick-normal");
+                     let text = match &self.card {
+                         Ok(name) if armed => format!("Erases {name} - click again"),
+-                        _ => "Make it normal again".into(),
++                        _ => "還原成一般儲存裝置".into(),
+                     };
+                     let mut b = egui::Button::new(text).min_size(egui::vec2(150.0, 28.0));
+                     if armed {
+                         b = b.fill(RED.gamma_multiply(0.6));
+                     }
+-                    if ui.add(b).on_hover_text("Any USB stick or SD card that is gone from Windows, or that Windows wants to format: a normal empty one again. Erases it.").clicked() {
++                    if ui.add(b).on_hover_text("Windows 看不到或要求格式化的 USB 隨身碟或 SD 卡，可還原成一般空白裝置。資料會被清除。").clicked() {
+                         // looked at on both clicks here too
+                         let now = crate::sdcard::stick_name();
+                         if armed && now.is_ok() && now == self.card {
+@@ -816,7 +823,7 @@ impl App {
+                 }
+                 step(ui, "3", "Card into the Radxa, cable into its USB-C port marked OTG, other end into this laptop or a phone charger. Wait 3 minutes, then Set up Radxa.");
+                 ui.horizontal(|ui| {
+-                    ui.label("Radxa SSH key (optional)");
++                    ui.label("Radxa SSH 金鑰（選填）");
+                     field(ui, &mut self.radxa_key, "SHA256:... checked before login", 240.0);
+                 });
+                 let b = egui::Button::new(RichText::new("Set up Radxa").size(17.0).strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(ui.available_width(), 42.0));
+@@ -827,7 +834,7 @@ impl App {
+                 if ui.horizontal(|ui| ui.add(egui::Button::new("Check Radxa").min_size(egui::vec2(180.0, 34.0)))).inner.clicked() {
+                     self.start("radxa-check", ctx);
+                 }
+-                ui.label(RichText::new("Check Radxa after the setup: the Radxa's OTG port on this laptop's USB, not on a charger.").small());
++                ui.label(RichText::new("設定完成後檢查 Radxa：將 Radxa 的 OTG 埠接到這台筆電的 USB，不要接充電器。").small());
+             });
+         });
+     }
+@@ -838,7 +845,7 @@ impl App {
+                 ui.set_width(ui.available_width());
+                 ui.add(egui::Label::new(RichText::new(format!("Installing {}: SSH on this NBT is closed, so first open it once (steps 2 and 3). \
+                     As soon as the head unit answers, the app makes SSH permanent and installs by itself. Keep the stick in.", a.name)).strong()).wrap());
+-                if ui.small_button("Cancel").clicked() {
++                if ui.small_button("取消").clicked() {
+                     self.unlock_then = None;
+                 }
+             });
+@@ -870,17 +877,17 @@ impl App {
+                     Leave the stick in for 10 minutes, ignition on. Then, stick still in, click Reboot head unit (or hold the volume knob about 30 seconds; some cars do not react to that) and wait 2 minutes. \
+                     Not \"ready\" under step 4 after 5 minutes: do step 3 again. Still not: 30 minutes with the ignition on, no reboot \
+                     (one owner's NBT needed that). Some NBT software does not take the stick.");
+-                self.button(ui, "reboot", "Reboot head unit", true, ctx);
+-                step(ui, "4", "The line under the button says ready (port 31). Then make it permanent, so the stick is not needed again:");
++                self.button(ui, "reboot", "重新啟動車機", true, ctx);
++                step(ui, "4", "按鈕下方顯示就緒（連接埠 31）後，再設為永久啟用，之後就不需要隨身碟：");
+                 let on31 = car.as_ref().is_some_and(|(_, p)| *p == 31);
+                 let b = egui::Button::new(RichText::new("Make SSH permanent").size(17.0).strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(ui.available_width(), 42.0));
+                 if ui.horizontal(|ui| ui.add_enabled(on31 || crate::test_hook("NBT_TEST_STICK_SSH").is_some(), b)).inner.clicked() {
+                     self.start("ssh-open", ctx);
+                 }
+                 ui.label(RichText::new(match car {
+-                    Some((_, 31)) => "Head unit found on port 31 (the stick's SSH): ready.",
+-                    Some((_, 22)) => "SSH already answers on port 22: it is open for good. Go to NBT in the menu and click Install.",
+-                    _ => "Waiting for the head unit on port 31 (steps 3 and 4).",
++                    Some((_, 31)) => "已在連接埠 31 找到車機（隨身碟開啟的 SSH）：就緒。",
++                    Some((_, 22)) => "SSH 已在連接埠 22 回應：已永久開啟。請到選單中的 NBT 頁面按安裝。",
++                    _ => "等待車機於連接埠 31 回應（步驟 3 和 4）。",
+                 }).small());
+                 step(ui, "5", "Install CarPlay on the NBT page (the stick may stay in). Later: stick out, lock the car and let it sleep; \
+                     from then on SSH answers on port 22 without the stick. My BMW or remote lock stopped? NBT page > Fixes > BMW online services > Fix.");
+@@ -897,7 +904,7 @@ impl App {
+             ui.horizontal_wrapped(|ui| {
+                 ui.selectable_value(&mut self.cic_carplay, true, RichText::new("Apple CarPlay").size(15.0));
+                 ui.selectable_value(&mut self.cic_carplay, false, RichText::new("Android Auto").size(15.0));
+-                ui.label(RichText::new("Free, at your own risk, car parked.").weak().size(12.0));
++                ui.label(RichText::new("免費使用，風險自負，請在停車狀態下操作。").weak().size(12.0));
+             });
+         });
+         let cp = self.cic_carplay;
+@@ -912,7 +919,7 @@ impl App {
+                     ui.selectable_value(&mut self.cic_new, false, format!("Version {}", crate::cic::VERSION));
+                     ui.selectable_value(&mut self.cic_new, true, format!("Newest: {}", crate::cic::NEW_VERSION));
+                     if self.cic_new {
+-                        ui.label(RichText::new("More CIC versions, 720p. Known bugs: picture can freeze; on some cars no menu, sound or iDrive knob.").color(AMBER).size(12.0));
++                        ui.label(RichText::new("支援更多 CIC 版本，720p。已知問題：畫面可能凍結；部分車輛會沒有選單、聲音或 iDrive 旋鈕無作用。").color(AMBER).size(12.0));
+                     }
+                 });
+             });
+@@ -944,7 +951,7 @@ impl App {
+                 if !up {
+                     egui::Frame::group(ui.style()).inner_margin(10.0).show(ui, |ui| {
+                     ui.set_width(ui.available_width());
+-                    ui.label(RichText::new("Before you start: 3 checks").strong().size(14.5));
++                    ui.label(RichText::new("開始前：3 項檢查").strong().size(14.5));
+                     need(ui, "CIC HIGH:", "the wide 8.8\" screen with navigation (not the small 6.5\" CIC Business).");
+                     if cp {
+                         need(ui, "Coding, once:", "CIC / HU_CIC: REMOTE_HMI = aktiv and SVS = aktiv (E-Sys or NCS Expert). Without it: no CarPlay menu.");
+@@ -982,7 +989,7 @@ impl App {
+                         if ui.add(b).clicked() {
+                             self.erase_click(job, ctx);
+                         }
+-                        ui.label("one USB stick in this laptop, 32 GB or less: it is erased.");
++                        ui.label("在這台筆電插入一支 32 GB 以下的 USB 隨身碟：資料會被清除。");
+                     });
+                     step(ui, "3", if up { "Car: ignition on, wait 2 min. Stick into the GLOVEBOX USB. A menu comes up: turn the iDrive \
+                         knob to Update CarPlay, press. It restarts by itself. Don't pull it before." } else if cp { "Car: ignition on, wait 2 min. Stick into the GLOVEBOX USB. A menu comes up: turn the iDrive \
+@@ -995,7 +1002,7 @@ impl App {
+                         if ui.add(egui::Button::new("Read CIC result").min_size(egui::vec2(160.0, 28.0))).clicked() {
+                             self.start("cic-result", ctx);
+                         }
+-                        ui.label("not working? Stick back in this laptop: it tells you what to do.");
++                        ui.label("無法運作？把隨身碟插回這台筆電，程式會告訴你怎麼做。");
+                     });
+                     if cp {
+                         ui.hyperlink_to("Wireless on CIC, get the adapter: TP-Link Archer T2UB Nano (the one WITH Bluetooth)", ADAPTER_CIC);
+@@ -1049,8 +1056,8 @@ impl App {
+                             }
+                         }
+                         let project = if cp { crate::cic::CPL_PROJECT } else { crate::cic::PROJECT };
+-                        ui.label("Made by:");
+-                        link(ui, "project page", project);
++                        ui.label("作者：");
++                        link(ui, "專案頁面", project);
+                     });
+                 });
+             });
+@@ -1074,7 +1081,7 @@ impl App {
+         };
+         ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
+             ui.add_space(10.0);
+-            ui.label(RichText::new("YOUR CAR").size(12.0).weak());
++            ui.label(RichText::new("你的車機").size(12.0).weak());
+             for g in Unit::ALL {
+                 let b = item(ui, self.tab == 0 && self.group == g, g.short()).on_hover_text(g.years());
+                 if unit == Some(g) {
+@@ -1093,12 +1100,12 @@ impl App {
+             };
+             tool(ui, 4, "CIC");
+             ui.add_space(12.0);
+-            ui.label(RichText::new("TOOLS").size(12.0).weak());
+-            tool(ui, 3, "NBT Open SSH");
+-            tool(ui, 1, "NBT Wireless (Radxa)");
+-            tool(ui, 5, "Install for someone");
++            ui.label(RichText::new("工具").size(12.0).weak());
++            tool(ui, 3, "NBT 開啟 SSH");
++            tool(ui, 1, "NBT 無線（Radxa）");
++            tool(ui, 5, "遠端代客安裝");
+             ui.add_space(12.0);
+-            tool(ui, 2, "About");
++            tool(ui, 2, "關於");
+         });
+         ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
+             ui.add_space(8.0);
+@@ -1129,17 +1136,17 @@ impl App {
+             ui.label(t);
+         }
+         egui::Grid::new("remote").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+-            ui.label("Customer's address");
++            ui.label("客戶的位址");
+             ui.add_enabled_ui(!running, |ui| field(ui, &mut self.remote_addr, "VPN address, e.g. 100.101.102.103", 260.0));
+             ui.end_row();
+-            ui.label("Car link code");
++            ui.label("車輛連線代碼");
+             ui.add_enabled_ui(!running, |ui| field(ui, &mut self.remote_code, "6 digits", 120.0));
+             ui.end_row();
+-            ui.label("Head unit SSH key");
++            ui.label("車機 SSH 金鑰");
+             ui.add_enabled_ui(!running, |ui| field(ui, &mut self.host_key, "optional: SHA256:... from an earlier Check", 260.0));
+             ui.end_row();
+         });
+-        ui.label("Leave address and code empty for a car on your own cable.");
++        ui.label("若車輛直接接在你的網路線上，位址與代碼請留空。");
+         ui.label(RichText::new("Optional: with the key from an earlier job on that car, the app logs in only to that head unit. Every job shows the key in Details.").weak().size(12.5));
+         ui.label(RichText::new("Any remote-desktop app the customer already has works too: they share the code, you connect.").weak().size(12.5));
+     }
+@@ -1184,12 +1191,12 @@ impl App {
+             let open = (log.contains("click Fix iDrive controller") || crate::test_hook("NBT_GUI_FIXES").is_some()).then_some(true);
+             egui::CollapsingHeader::new("Fixes: only if something does not work").open(open).show(ui, |ui| {
+                 if g == Unit::Nbt {
+-                    ui.label(bold("iPhone keeps connecting and dropping (cable)", 14.5));
++                    ui.label(bold("iPhone 一直連上又斷線（有線）", 14.5));
+                     ui.label("1. Update the iPhone: iOS 27.2.1 dropped with other owners, for one of them iOS 27.3 ended it. 2. A very short data cable (about 20 cm), \
+                         straight into the armrest USB port, no hub. 3. On the car's screen: hold BACK, press OPTION, Settings, Connections, Wired: tick \
+                         Limit supplied power for connected device, plug in again. Still? Click Check with the iPhone just tried, then Save logs.");
+                     ui.separator();
+-                    ui.label(bold("No sound in CarPlay or Android Auto", 14.5));
++                    ui.label(bold("CarPlay 或 Android Auto 沒有聲音", 14.5));
+                     ui.label("On the car's screen: hold BACK, press OPTION, Settings, Sound, Playback method: choose Legacy (F6), then click Reboot head unit. \
+                         Helped other owners; on some older NBT software it does not.");
+                     ui.separator();
+@@ -1218,14 +1225,14 @@ impl App {
+                 });
+             }
+             if a.new {
+-                ui.label(RichText::new("new").small().color(AMBER));
++                ui.label(RichText::new("新").small().color(AMBER));
+             }
+             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| match a.btn {
+                 Btn::InStore => {
+-                    ui.label(RichText::new("in the Store").weak().size(12.0));
++                    ui.label(RichText::new("在商店中").weak().size(12.0));
+                 }
+                 Btn::BuiltIn => {
+-                    ui.label(RichText::new("built in").weak().size(12.0));
++                    ui.label(RichText::new("內建").weak().size(12.0));
+                 }
+                 Btn::Open(action, label) => {
+                     // its author's installer, on this laptop: it connects, installs and removes by itself
+@@ -1239,7 +1246,7 @@ impl App {
+                     if sure {
+                         let key = first;
+                         let armed = self.confirm == Some(key);
+-                        let mut b = Self::go(if armed { "Sure?" } else { first_label }, 96.0, main);
++                        let mut b = Self::go(if armed { "確定？" } else { first_label }, 96.0, main);
+                         if armed {
+                             b = b.fill(RED.gamma_multiply(0.6));
+                         }
+@@ -1280,12 +1287,12 @@ impl App {
+             ui.hyperlink_to(RichText::new(label).size(12.0), url);
+         }
+         if let Some(url) = a.page {
+-            ui.hyperlink_to(RichText::new("Project page").size(12.0), url);
++            ui.hyperlink_to(RichText::new("專案頁面").size(12.0), url);
+         }
+         egui::CollapsingHeader::new(RichText::new("In the car").size(12.0)).id_salt(a.id).default_open(crate::test_hook("NBT_GUI_INCAR").as_deref() == Some(a.id)).show(ui, |ui| {
+             ui.add(egui::Label::new(RichText::new(a.car).size(12.5)).wrap());
+             ui.horizontal_wrapped(|ui| {
+-                ui.label(RichText::new("Made by").size(12.0).weak());
++                ui.label(RichText::new("作者").size(12.0).weak());
+                 if a.url.is_empty() {
+                     ui.label(RichText::new(a.by).size(12.0));
+                 } else {
+@@ -1298,7 +1305,7 @@ impl App {
+     /// a Remove / Undo button: asks once more before its job; true when the job should start now (Btn::App picks it)
+     fn armed(&mut self, ui: &mut egui::Ui, key: &'static str, label: &str, action: &'static str, ctx: &egui::Context) -> bool {
+         let armed = self.confirm == Some(key);
+-        let mut b = egui::Button::new(if armed { "Sure?" } else { label }).min_size(egui::vec2(84.0, 26.0));
++        let mut b = egui::Button::new(if armed { "確定？" } else { label }).min_size(egui::vec2(84.0, 26.0));
+         if armed {
+             b = b.fill(RED.gamma_multiply(0.35));
+         }
+@@ -1332,7 +1339,7 @@ impl App {
+ 
+     fn button(&mut self, ui: &mut egui::Ui, action: &'static str, label: &str, confirm: bool, ctx: &egui::Context) {
+         let armed = self.confirm == Some(action);
+-        let text = if armed { format!("Sure? Click again") } else { label.to_string() };
++        let text = if armed { format!("確定嗎？再按一次") } else { label.to_string() };
+         let mut b = egui::Button::new(text).min_size(egui::vec2(132.0, 34.0));
+         if armed {
+             b = b.fill(RED.gamma_multiply(0.35));
+@@ -1447,11 +1454,11 @@ impl eframe::App for App {
+             }
+             let g = self.group;
+             let (title, about_it) = match self.tab {
+-                1 => ("NBT Wireless (Radxa)", "Only for the original NBT, iDrive 4"),
+-                2 => ("About", ""),
+-                3 => ("NBT Open SSH", "Only for the original NBT, iDrive 4"),
+-                4 => ("CIC", "iDrive 3, 2009 to 2013"),
+-                5 => ("Install for someone", "The car is somewhere else"),
++                1 => ("NBT 無線（Radxa）", "僅適用原版 NBT（iDrive 4）"),
++                2 => ("關於", ""),
++                3 => ("NBT 開啟 SSH", "僅適用原版 NBT（iDrive 4）"),
++                4 => ("CIC", "iDrive 3，2009 至 2013 年"),
++                5 => ("遠端代客安裝", "車輛在其他地點"),
+                 _ => (g.short(), g.years()),
+             };
+             ui.horizontal(|ui| {
+@@ -1570,7 +1577,7 @@ impl eframe::App for App {
+                         if ours {
+                             ui.horizontal_wrapped(|ui| {
+                                 self.button(ui, "check", "Check", false, &ctx);
+-                                self.button(ui, "reboot", "Reboot head unit", true, &ctx);
++                                self.button(ui, "reboot", "重新啟動車機", true, &ctx);
+                                 self.button(ui, "logs", "Save logs", false, &ctx);
+                             });
+                         }
