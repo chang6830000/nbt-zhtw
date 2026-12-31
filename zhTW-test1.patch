@@ -1,7 +1,34 @@
 diff --git a/src/gui.rs b/src/gui.rs
-index 88352ef..4b71e48 100644
+index 88352ef..4923bea 100644
 --- a/src/gui.rs
 +++ b/src/gui.rs
+@@ -16,7 +16,7 @@ const ORANGE: Color32 = Color32::from_rgb(235, 150, 60);
+ const TITLE: &str = "NBT CarPlay";
+ const ESYSMAX: &str = "https://esysmax.com";
+ const UPSTREAM: &str = "https://github.com/valinet/nbt-aacp";
+-const BASED_ON: &str = "Based on nbt-android-auto by JayJay3071, Valentin Radu, nanaisu";
++const BASED_ON: &str = "基於 JayJay3071、Valentin Radu、nanaisu 的 nbt-android-auto";
+ /// The upstream notices, shown in full and unmodified on the About page (the permission's condition 3).
+ const REQUIRED_NOTICES: &str = "Required Notice: Copyright (c) 2026 the NBT Android Auto contributors\n\n\
+ Required Notice: Copyright (c) 2026 Valentin Radu <valentin.radu@valinet.ro>\n\n\
+@@ -41,7 +41,7 @@ const SOCIAL: [(&str, &str); 4] = [
+     ("YouTube @Esysmax", "https://www.youtube.com/@Esysmax"),
+     ("Instagram @esysmax", "https://www.instagram.com/esysmax/"),
+     ("TikTok @esysmax", "https://www.tiktok.com/@esysmax"),
+-    ("Questions: Telegram group", "https://t.me/Esysmaxchat"),
++    ("有問題：Telegram 群組", "https://t.me/Esysmaxchat"),
+ ];
+ 
+ /// the full step-by-step film (not a Short): the big button on About
+@@ -61,7 +61,7 @@ fn link(ui: &mut egui::Ui, text: &str, url: &str) {
+     }
+ }
+ 
+-const UNCHANGED: &str = "Nothing was changed.";
++const UNCHANGED: &str = "沒有任何變更。";
+ const LIGHT_BLUE: Color32 = Color32::from_rgb(91, 156, 240); // text: readable on the dark page
+ 
+ /// Windows' own Segoe UI Semibold (set in `look`); the built-in font where it is missing
 @@ -87,6 +87,13 @@ fn look(ctx: &egui::Context) {
          }
          fonts.families.insert(family, names);
@@ -16,8 +43,12 @@ index 88352ef..4b71e48 100644
      ctx.set_fonts(fonts);
  }
  
-@@ -114,13 +121,13 @@ fn update_ui(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
-         link(ui, &format!("Version {v} is out: download it"), LATEST);
+@@ -111,16 +118,16 @@ fn update_from(address: &str, mine: &str) -> Update {
+ fn update_ui(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+     let now = update.lock().unwrap().clone();
+     if let Update::New(v) = &now {
+-        link(ui, &format!("Version {v} is out: download it"), LATEST);
++        link(ui, &format!("新版 {v} 已推出：前往下載"), LATEST);
          return;
      }
 -    if ui.add_enabled(now != Update::Looking, egui::Button::new("Check for updates")).clicked() {
@@ -43,14 +74,29 @@ index 88352ef..4b71e48 100644
                  if ui.link(RichText::new("esysmax.com").size(16.0)).on_hover_text(ESYSMAX).clicked() {
                      let _ = crate::system_cmd("explorer.exe").arg(ESYSMAX).spawn();
                  }
-@@ -177,12 +184,12 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+@@ -156,11 +163,11 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+                 update_ui(ui, update);
+             });
+             ui.horizontal_wrapped(|ui| {
+-                let watch = egui::Button::new(RichText::new("Watch the full how-to video").strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(220.0, 34.0));
++                let watch = egui::Button::new(RichText::new("觀看完整教學影片").strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(220.0, 34.0));
+                 if ui.add(watch).on_hover_text(HOWTO_VIDEO).clicked() {
+                     let _ = crate::system_cmd("explorer.exe").arg(HOWTO_VIDEO).spawn();
+                 }
+-                let done = egui::Button::new(RichText::new("Stuck? Have it done for you remotely").strong()).min_size(egui::vec2(220.0, 34.0));
++                let done = egui::Button::new(RichText::new("卡住了？請人遠端幫你完成").strong()).min_size(egui::vec2(220.0, 34.0));
+                 if ui.add(done).on_hover_text(DONE_FOR_YOU).clicked() {
+                     let _ = crate::system_cmd("explorer.exe").arg(DONE_FOR_YOU).spawn();
+                 }
+@@ -177,12 +184,11 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
                  GPL-3.0-only, NO WARRANTY; see LICENSE.").weak());
          });
          ui.add_space(6.0);
 -        ui.label(RichText::new("Fixes and tools by esysmax").strong());
+-        ui.label("iDrive controller fix · BMW online services fix · Make SD card, Make it normal again · Wi-Fi list and one-click set-up for the Radxa · \
+-            Install for someone · Check, with a code and the next step for every error");
 +        ui.label(RichText::new("esysmax 提供的修正與工具").strong());
-         ui.label("iDrive controller fix · BMW online services fix · Make SD card, Make it normal again · Wi-Fi list and one-click set-up for the Radxa · \
-             Install for someone · Check, with a code and the next step for every error");
++        ui.label("iDrive 旋鈕修復 · BMW 線上服務修復 · 製作 SD 卡、還原成一般儲存裝置 · Radxa 的 Wi-Fi 清單與一鍵設定 · 遠端代客安裝 · 檢查功能，每個錯誤都附代碼與下一步");
          ui.add_space(6.0);
 -        ui.label(RichText::new("Credits: what runs in the car is their work").strong());
 -        ui.label(RichText::new("This app only installs it, unchanged. If it helps you, give their projects a star on GitHub.").weak());
@@ -59,7 +105,7 @@ index 88352ef..4b71e48 100644
          egui::Grid::new("credits").num_columns(2).spacing([10.0, 3.0]).show(ui, |ui| {
              const EVO_SSH: &str = "https://github.com/Xayanix/nbt-evo-ssh-unlocker";
              for (unit, rows) in [
-@@ -228,7 +235,7 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+@@ -228,7 +234,7 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
              }
          });
          ui.add_space(8.0);
@@ -68,25 +114,102 @@ index 88352ef..4b71e48 100644
          egui::CollapsingHeader::new("This installer: GPL-3.0-only").id_salt("lic-self").show(ui, |ui| {
              ui.label("This installer is free software under the GNU General Public License version 3 (GPL-3.0-only); its source \
                  comes with it. The packages it installs are not part of it: the download carries each project's official release \
-@@ -716,7 +723,7 @@ impl App {
+@@ -292,7 +298,7 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+                 Copyright (C) 2026 CPL-CIC_Plugin contributors", crate::cic::CPL_VERSION));
+             link(ui, crate::cic::CPL_PROJECT, crate::cic::CPL_PROJECT);
+         });
+-        egui::CollapsingHeader::new("More apps from other authors").id_salt("lic-more").show(ui, |ui| {
++        egui::CollapsingHeader::new("其他作者的更多應用程式").id_salt("lic-more").show(ui, |ui| {
+             ui.label(format!("HUD Plus {} by LeongKY (NBT EVO): the official release zip, checked against its sha256, installed by the \
+                 release's own head-unit script, every file unchanged. MIT License; its menu plugin (libHUDPlus.so) is under the PolyForm \
+                 Noncommercial License 1.0.0: not for commercial use.\n\
+@@ -322,13 +328,13 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
+             }
+         });
+         ui.add_space(8.0);
+-        ui.label(RichText::new("nbt-android-auto: notices and permission (in full, as its licence asks)").strong());
++        ui.label(RichText::new("nbt-android-auto：聲明與授權（依其授權要求完整刊載）").strong());
+         ui.label(BASED_ON);
+         ui.label("Source of the CarPlay package (GPL-3.0-only parts):");
+         link(ui, UPSTREAM, UPSTREAM);
+         ui.add(egui::Label::new(RichText::new(REQUIRED_NOTICES).monospace().size(12.0)).wrap());
+         ui.add_space(6.0);
+-        ui.label(RichText::new("Additional Permission for Binary Releases (full text)").strong());
++        ui.label(RichText::new("二進位發行的附加許可（全文）").strong());
+         ui.add(egui::Label::new(RichText::new(PERMISSION).monospace().size(12.0)).wrap());
+     });
+ }
+@@ -581,7 +587,7 @@ impl App {
+         }
+         if action == "cic-stick" {
+             cmd.arg("--format"); // the button asked twice first
+-            // only the boxes filled in: one of the two alone gets the job's own "give both files" answer
++            // only the boxes filled in: one of the two alone gets the job's own "請提供兩個檔案" answer
+             if !self.cic_cert.trim().is_empty() {
+                 cmd.args(["--cert", self.cic_cert.trim().trim_matches('"')]);
+             }
+@@ -628,7 +634,7 @@ impl App {
+                 Ok(c) => c,
+                 Err(e) => {
+                     let mut g = s.lock().unwrap();
+-                    g.log.push_str(&format!("ERROR: could not start ({e})\nWHAT TO DO: Close this app. Unzip the whole download into a normal folder (Desktop or Documents), start NBT-CarPlay.exe from there and click again.\n"));
++                    g.log.push_str(&format!("ERROR: 無法啟動（{e}）\nWHAT TO DO: 關閉本程式。將下載檔完整解壓縮到一般資料夾（桌面或文件），從該處執行 NBT-CarPlay.exe，再按一次。\n"));
+                     g.running = false;
+                     g.code = Some(1);
+                     return;
+@@ -664,7 +670,7 @@ impl App {
+             if stopped {
+                 let _ = std::fs::remove_file(crate::sdcard::notes_file(child.id())); // it can hold the Wi-Fi
+                 let begun = g.log.lines().any(|l| l.starts_with("  card Writing") || l.starts_with("  card Checking"));
+-                push_line(&mut g.log, if !begun { "ERROR: Stopped. Nothing was erased.\nWHAT TO DO: Nothing: the card is as it was. Make SD card starts again; what was downloaded is kept." } else { "ERROR: Stopped. The card or stick is not finished: Windows cannot read it now.\nWHAT TO DO: Use it as a normal stick: NBT Wireless (Radxa) page > Make it normal again. For the Radxa: Make SD card again." });
++                push_line(&mut g.log, if !begun { "ERROR: 已停止。沒有清除任何資料。\nWHAT TO DO: 不需處理：卡片維持原狀。「製作 SD 卡」會重新開始；已下載的內容會保留。" } else { "ERROR: 已停止。卡片或隨身碟尚未完成：Windows 目前無法讀取。\nWHAT TO DO: 要當一般儲存裝置用：NBT 無線（Radxa）頁面 > 還原成一般儲存裝置。要給 Radxa 用：重新製作 SD 卡。" });
+             }
+             g.running = false;
+             g.code = Some(code);
+@@ -685,7 +691,7 @@ impl App {
+     }
+ 
+     fn erases(&self) -> String {
+-        format!("Erases {} - click again", self.stick.0)
++        format!("將清除 {} - 再按一次", self.stick.0)
+     }
+ 
+     /// looked at on both clicks: another stick since the first one asks again
+@@ -704,9 +710,8 @@ impl App {
+     }
+ 
+     fn radxa_ui(&mut self, ui: &mut egui::Ui, running: bool, ctx: &egui::Context) {
+-        ui.label("Wireless CarPlay with a small board, the Radxa ZERO 3W, in the NBT's USB port. Do steps 1 to 4 at home, once. You need: the Radxa, \
+-            an SD card (16 GB or more), an SD card reader, a USB-C data cable. CarPlay must already work in the car with the iPhone's cable.");
+-        ui.hyperlink_to("The whole guide, step by step", "https://github.com/kdrcoding/bmw-headunit-carplay#wireless-with-a-radxa-zero-3w-step-by-step");
++        ui.label("使用小型開發板 Radxa ZERO 3W 插在 NBT 的 USB 埠，實現無線 CarPlay。步驟 1 到 4 在家做一次即可。需要：Radxa、SD 卡（16 GB 以上）、讀卡機、USB-C 傳輸線。車上的 CarPlay 必須已能用 iPhone 有線連接運作。");
++        ui.hyperlink_to("完整分步教學", "https://github.com/kdrcoding/bmw-headunit-carplay#wireless-with-a-radxa-zero-3w-step-by-step");
+         let step = |ui: &mut egui::Ui, n: &str, text: &str| {
+             ui.horizontal_wrapped(|ui| {
+                 ui.label(RichText::new(n).strong().color(BLUE).size(16.0));
+@@ -716,8 +721,8 @@ impl App {
          ui.add_enabled_ui(!running, |ui| {
              egui::Frame::group(ui.style()).inner_margin(10.0).show(ui, |ui| {
                  ui.set_width(ui.available_width());
 -                step(ui, "1", "SD card into this laptop, other USB sticks out. The Radxa needs your home Wi-Fi once, for its setup. The car's Wi-Fi it makes by itself.");
+-                if ui.checkbox(&mut self.wifi_auto, "Use this laptop's Wi-Fi").changed() {
 +                step(ui, "1", "將 SD 卡插入這台筆電，並拔掉其他 USB 隨身碟。Radxa 設定時需要連一次你家的 Wi-Fi；車上的 Wi-Fi 它會自己建立。");
-                 if ui.checkbox(&mut self.wifi_auto, "Use this laptop's Wi-Fi").changed() {
++                if ui.checkbox(&mut self.wifi_auto, "使用這台筆電的 Wi-Fi").changed() {
                      self.wifi_note = None;
                      self.wifi.clear();
-@@ -745,7 +752,7 @@ impl App {
+                     self.wifi_pw.clear();
+@@ -745,8 +750,8 @@ impl App {
                  }
                  egui::Grid::new("wifi").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
                      if !self.wifi_auto && !self.wifi_saved.is_empty() {
 -                        ui.label("Saved on this laptop");
+-                        egui::ComboBox::from_id_salt("wifi-saved").width(240.0).selected_text("Pick your home Wi-Fi").show_ui(ui, |ui| {
 +                        ui.label("已儲存在這台筆電");
-                         egui::ComboBox::from_id_salt("wifi-saved").width(240.0).selected_text("Pick your home Wi-Fi").show_ui(ui, |ui| {
++                        egui::ComboBox::from_id_salt("wifi-saved").width(240.0).selected_text("選擇你家的 Wi-Fi").show_ui(ui, |ui| {
                              for (name, pw) in &self.wifi_saved {
                                  if ui.selectable_label(self.wifi == *name, name).clicked() {
-@@ -756,15 +763,15 @@ impl App {
+                                     (self.wifi, self.wifi_pw) = (name.clone(), pw.clone());
+@@ -756,24 +761,23 @@ impl App {
                          });
                          ui.end_row();
                      }
@@ -103,29 +226,35 @@ index 88352ef..4b71e48 100644
 -                    ui.colored_label(AMBER, "This laptop does not know this Wi-Fi. It must be your real home Wi-Fi, spelled exactly, or the Radxa is not found later.");
 +                    ui.colored_label(AMBER, "這台筆電沒有這個 Wi-Fi 的紀錄。必須是你家實際的 Wi-Fi，名稱要完全一致，否則之後會找不到 Radxa。");
                  }
-                 step(ui, "2", "Make SD card: it downloads the Radxa's system (1.4 GB, once), checks it and writes it with your Wi-Fi. Windows asks \
-                     to allow the app: Yes. Windows asks to format the card: Cancel.");
-@@ -773,7 +780,7 @@ impl App {
+-                step(ui, "2", "Make SD card: it downloads the Radxa's system (1.4 GB, once), checks it and writes it with your Wi-Fi. Windows asks \
+-                    to allow the app: Yes. Windows asks to format the card: Cancel.");
++                step(ui, "2", "製作 SD 卡：下載 Radxa 系統（1.4 GB，僅一次）、驗證後連同你的 Wi-Fi 寫入。Windows 詢問是否允許此程式時選「是」。Windows 詢問是否格式化卡片時選「取消」。");
+                 ui.horizontal_wrapped(|ui| {
+                     let known = !self.wifi_auto || self.wifi_read.is_none(); // not while the Wi-Fi is still looked up
                      let armed = self.confirm == Some("radxa-make");
                      let text = match &self.card {
-                         Ok(name) if armed => format!("Erases {name} - click again"),
+-                        Ok(name) if armed => format!("Erases {name} - click again"),
 -                        _ => "Make SD card".into(),
++                        Ok(name) if armed => format!("將清除 {name} - 再按一次"),
 +                        _ => "製作 SD 卡".into(),
                      };
                      let b = egui::Button::new(RichText::new(text).strong().color(Color32::WHITE))
                          .fill(if armed { RED.gamma_multiply(0.6) } else { BLUE }).min_size(egui::vec2(180.0, 34.0));
-@@ -788,19 +795,19 @@ impl App {
+@@ -787,20 +791,20 @@ impl App {
+                             self.card = now;
                          }
                      }
-                     if ui.add_enabled(known, egui::Button::new("Only add the Wi-Fi").min_size(egui::vec2(140.0, 28.0)))
+-                    if ui.add_enabled(known, egui::Button::new("Only add the Wi-Fi").min_size(egui::vec2(140.0, 28.0)))
 -                        .on_hover_text("The card has the Radxa's system already and never started: nothing is erased.").clicked() {
++                    if ui.add_enabled(known, egui::Button::new("只加入 Wi-Fi").min_size(egui::vec2(140.0, 28.0)))
 +                        .on_hover_text("卡片已有 Radxa 系統且從未啟動過：不會清除任何資料。").clicked() {
                          self.start("radxa-sd", ctx);
                      }
                      let armed = self.confirm == Some("stick-normal");
                      let text = match &self.card {
-                         Ok(name) if armed => format!("Erases {name} - click again"),
+-                        Ok(name) if armed => format!("Erases {name} - click again"),
 -                        _ => "Make it normal again".into(),
++                        Ok(name) if armed => format!("將清除 {name} - 再按一次"),
 +                        _ => "還原成一般儲存裝置".into(),
                      };
                      let mut b = egui::Button::new(text).min_size(egui::vec2(150.0, 28.0));
@@ -137,17 +266,27 @@ index 88352ef..4b71e48 100644
                          // looked at on both clicks here too
                          let now = crate::sdcard::stick_name();
                          if armed && now.is_ok() && now == self.card {
-@@ -816,7 +823,7 @@ impl App {
+@@ -814,20 +818,20 @@ impl App {
+                 if let Err(e) = &self.card {
+                     ui.colored_label(AMBER, e.trim_start_matches("SD card: ").trim_start_matches("USB stick: "));
                  }
-                 step(ui, "3", "Card into the Radxa, cable into its USB-C port marked OTG, other end into this laptop or a phone charger. Wait 3 minutes, then Set up Radxa.");
+-                step(ui, "3", "Card into the Radxa, cable into its USB-C port marked OTG, other end into this laptop or a phone charger. Wait 3 minutes, then Set up Radxa.");
++                step(ui, "3", "卡片插入 Radxa，傳輸線接到標示 OTG 的 USB-C 埠，另一端接這台筆電或手機充電器。等 3 分鐘，再按「設定 Radxa」。");
                  ui.horizontal(|ui| {
 -                    ui.label("Radxa SSH key (optional)");
+-                    field(ui, &mut self.radxa_key, "SHA256:... checked before login", 240.0);
 +                    ui.label("Radxa SSH 金鑰（選填）");
-                     field(ui, &mut self.radxa_key, "SHA256:... checked before login", 240.0);
++                    field(ui, &mut self.radxa_key, "SHA256:…（登入前核對）", 240.0);
                  });
-                 let b = egui::Button::new(RichText::new("Set up Radxa").size(17.0).strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(ui.available_width(), 42.0));
-@@ -827,7 +834,7 @@ impl App {
-                 if ui.horizontal(|ui| ui.add(egui::Button::new("Check Radxa").min_size(egui::vec2(180.0, 34.0)))).inner.clicked() {
+-                let b = egui::Button::new(RichText::new("Set up Radxa").size(17.0).strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(ui.available_width(), 42.0));
++                let b = egui::Button::new(RichText::new("設定 Radxa").size(17.0).strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(ui.available_width(), 42.0));
+                 if ui.horizontal(|ui| ui.add(b)).inner.clicked() {
+                     self.start("radxa-setup", ctx);
+                 }
+-                step(ui, "4", "Wait 2 minutes, then Check Radxa. All good? In the car: Radxa into the USB port where the iPhone's cable was, ignition on, wait 1 minute. iPhone: Settings > Bluetooth > BMW-CarPlay > Pair, once.");
+-                if ui.horizontal(|ui| ui.add(egui::Button::new("Check Radxa").min_size(egui::vec2(180.0, 34.0)))).inner.clicked() {
++                step(ui, "4", "等 2 分鐘，再按「檢查 Radxa」。一切正常？車上：把 Radxa 插到原本插 iPhone 傳輸線的 USB 埠，開啟電門，等 1 分鐘。iPhone：Settings > Bluetooth > BMW-CarPlay > Pair，僅需一次。");
++                if ui.horizontal(|ui| ui.add(egui::Button::new("檢查 Radxa").min_size(egui::vec2(180.0, 34.0)))).inner.clicked() {
                      self.start("radxa-check", ctx);
                  }
 -                ui.label(RichText::new("Check Radxa after the setup: the Radxa's OTG port on this laptop's USB, not on a charger.").small());
@@ -155,23 +294,34 @@ index 88352ef..4b71e48 100644
              });
          });
      }
-@@ -838,7 +845,7 @@ impl App {
+@@ -836,15 +840,13 @@ impl App {
+         if let Some(a) = self.unlock_then {
+             egui::Frame::group(ui.style()).fill(BLUE.gamma_multiply(0.25)).inner_margin(10.0).show(ui, |ui| {
                  ui.set_width(ui.available_width());
-                 ui.add(egui::Label::new(RichText::new(format!("Installing {}: SSH on this NBT is closed, so first open it once (steps 2 and 3). \
-                     As soon as the head unit answers, the app makes SSH permanent and installs by itself. Keep the stick in.", a.name)).strong()).wrap());
+-                ui.add(egui::Label::new(RichText::new(format!("Installing {}: SSH on this NBT is closed, so first open it once (steps 2 and 3). \
+-                    As soon as the head unit answers, the app makes SSH permanent and installs by itself. Keep the stick in.", a.name)).strong()).wrap());
 -                if ui.small_button("Cancel").clicked() {
++                ui.add(egui::Label::new(RichText::new(format!("正在安裝 {}：這台 NBT 的 SSH 未開啟，請先開啟一次（步驟 2 和 3）。車機一有回應，程式會自動將 SSH 設為永久啟用並安裝。隨身碟保持插著。", a.name)).strong()).wrap());
 +                if ui.small_button("取消").clicked() {
                      self.unlock_then = None;
                  }
              });
-@@ -854,36 +861,31 @@ impl App {
+         }
+-        ui.add(egui::Label::new("Open SSH on an original NBT (iDrive 4), the public way. The unlock file is built in: HU Tool's NBT-SSH, \
+-            shared with its author's permission. Free, at your own risk, car parked.").wrap());
++        ui.add(egui::Label::new("在原版 NBT（iDrive 4）上以公開方法開啟 SSH。解鎖檔已內建：HU Tool 的 NBT-SSH，經原作者許可分享。免費使用，風險自負，請在停車狀態下操作。").wrap());
+         let step = |ui: &mut egui::Ui, n: &str, text: &str| {
+             ui.horizontal_wrapped(|ui| {
+                 ui.label(RichText::new(n).strong().color(BLUE).size(16.0));
+@@ -854,36 +856,31 @@ impl App {
          ui.add_enabled_ui(!running, |ui| {
              egui::Frame::group(ui.style()).inner_margin(10.0).show(ui, |ui| {
                  ui.set_width(ui.available_width());
 -                step(ui, "1", "Unlock file: built in. Only to use your own file, drop it on this window:");
-+                step(ui, "1", "解鎖檔：已內建。若要使用自己的檔案，請拖曳到此視窗：");
-                 field(ui, &mut self.unlock_file, "built in (HU Tool NBT-SSH)", ui.available_width());
+-                field(ui, &mut self.unlock_file, "built in (HU Tool NBT-SSH)", ui.available_width());
 -                step(ui, "2", "Put one USB stick in this laptop. Prepare USB stick erases it, formats it FAT32 and copies the file on. Leave only that one stick in.");
++                step(ui, "1", "解鎖檔：已內建。若要使用自己的檔案，請拖曳到此視窗：");
++                field(ui, &mut self.unlock_file, "內建（HU Tool NBT-SSH）", ui.available_width());
 +                step(ui, "2", "在這台筆電插入一支 USB 隨身碟。「製作 USB 隨身碟」會清除它、格式化為 FAT32 並複製檔案。只能插這一支。");
                  let armed = self.confirm == Some("ssh-stick");
 -                let mut b = egui::Button::new(if armed { self.erases() } else { "Prepare USB stick".into() }).min_size(egui::vec2(220.0, 34.0));
@@ -212,7 +362,7 @@ index 88352ef..4b71e48 100644
              });
          });
      }
-@@ -897,7 +899,7 @@ impl App {
+@@ -897,14 +894,14 @@ impl App {
              ui.horizontal_wrapped(|ui| {
                  ui.selectable_value(&mut self.cic_carplay, true, RichText::new("Apple CarPlay").size(15.0));
                  ui.selectable_value(&mut self.cic_carplay, false, RichText::new("Android Auto").size(15.0));
@@ -221,7 +371,16 @@ index 88352ef..4b71e48 100644
              });
          });
          let cp = self.cic_carplay;
-@@ -912,7 +914,7 @@ impl App {
+         if cp {
+             ui.horizontal_wrapped(|ui| {
+-                ui.selectable_value(&mut self.cic_update, false, "First install");
+-                ui.selectable_value(&mut self.cic_update, true, "Update: CarPlay is on this CIC already");
++                ui.selectable_value(&mut self.cic_update, false, "首次安裝");
++                ui.selectable_value(&mut self.cic_update, true, "更新：此 CIC 已有 CarPlay");
+             });
+         } else {
+             ui.add_enabled_ui(!running, |ui| {
+@@ -912,7 +909,7 @@ impl App {
                      ui.selectable_value(&mut self.cic_new, false, format!("Version {}", crate::cic::VERSION));
                      ui.selectable_value(&mut self.cic_new, true, format!("Newest: {}", crate::cic::NEW_VERSION));
                      if self.cic_new {
@@ -230,34 +389,144 @@ index 88352ef..4b71e48 100644
                      }
                  });
              });
-@@ -944,7 +946,7 @@ impl App {
+@@ -944,103 +941,86 @@ impl App {
                  if !up {
                      egui::Frame::group(ui.style()).inner_margin(10.0).show(ui, |ui| {
                      ui.set_width(ui.available_width());
 -                    ui.label(RichText::new("Before you start: 3 checks").strong().size(14.5));
+-                    need(ui, "CIC HIGH:", "the wide 8.8\" screen with navigation (not the small 6.5\" CIC Business).");
 +                    ui.label(RichText::new("開始前：3 項檢查").strong().size(14.5));
-                     need(ui, "CIC HIGH:", "the wide 8.8\" screen with navigation (not the small 6.5\" CIC Business).");
++                    need(ui, "CIC HIGH:", "配備導航的 8.8 吋寬螢幕（不是 6.5 吋小螢幕的 CIC Business）。");
                      if cp {
-                         need(ui, "Coding, once:", "CIC / HU_CIC: REMOTE_HMI = aktiv and SVS = aktiv (E-Sys or NCS Expert). Without it: no CarPlay menu.");
-@@ -982,7 +984,7 @@ impl App {
+-                        need(ui, "Coding, once:", "CIC / HU_CIC: REMOTE_HMI = aktiv and SVS = aktiv (E-Sys or NCS Expert). Without it: no CarPlay menu.");
+-                        need(ui, "Your own MFi files:", "certificate.p7b + identity.pk8. Not included, and we can't get them for you. \
+-                            Without them the iPhone never connects.");
++                        need(ui, "Coding, once:", "CIC / HU_CIC：REMOTE_HMI = aktiv 且 SVS = aktiv（用 E-Sys 或 NCS Expert）。否則不會出現 CarPlay 選單。");
++                        need(ui, "你自己的 MFi 檔案：", "certificate.p7b 與 identity.pk8。本工具未附，也無法代為取得。沒有它們 iPhone 無法連線。");
+                     } else {
+-                        need(ui, "Coding, once:", if new { "CIC / HU_CIC: REMOTE_HMI = aktiv. The installer checks your CIC software itself." }
+-                            else { "CIC / HU_CIC: REMOTE_HMI = aktiv. CIC software C1A or C16A only." });
+-                        need(ui, "Your own certificate:", "Android Auto head-unit certificate, two PEM files. Not included, and we \
+-                            can't get it for you. Without it the phone never connects.");
++                        need(ui, "Coding, once:", if new { "CIC / HU_CIC：REMOTE_HMI = aktiv。安裝程式會自行檢查 CIC 軟體版本。" }
++                            else { "CIC / HU_CIC：REMOTE_HMI = aktiv。僅支援 CIC 軟體 C1A 或 C16A。" });
++                        need(ui, "你自己的憑證：", "Android Auto 車機憑證，兩個 PEM 檔。本工具未附，也無法代為取得。沒有它手機無法連線。");
+                     }
+                     });
+                 }
+                 egui::Frame::group(ui.style()).inner_margin(10.0).show(ui, |ui| {
+                     ui.set_width(ui.available_width());
+                     if up {
+-                        step(ui, "1", "Nothing to choose: your MFi files and settings stay in the car.");
++                        step(ui, "1", "不需選擇：你的 MFi 檔案和設定會保留在車上。");
+                     } else {
+-                    step(ui, "1", if cp { "Drop your certificate.p7b and identity.pk8 on this window:" } else { "Drop your two certificate files (PEM) on this window:" });
++                    step(ui, "1", if cp { "將 certificate.p7b 和 identity.pk8 拖曳到此視窗：" } else { "將兩個憑證檔（PEM）拖曳到此視窗：" });
+                     ui.horizontal(|ui| {
+                         let w = (ui.available_width() - 8.0) / 2.0;
+                         field(ui, &mut self.cic_cert, if cp { "certificate.p7b" } else { "certificate (PEM)" }, w);
+-                        field(ui, &mut self.cic_pkey, if cp { "identity.pk8" } else { "private key (PEM)" }, w);
++                        field(ui, &mut self.cic_pkey, if cp { "identity.pk8" } else { "私密金鑰（PEM）" }, w);
+                     });
+                     if cp {
+-                        ui.checkbox(&mut self.cic_rhd, "Right-hand drive car");
++                        ui.checkbox(&mut self.cic_rhd, "右駕車");
+                     }
+                     }
+                     ui.horizontal_wrapped(|ui| {
+                         ui.label(RichText::new("2").strong().color(BLUE).size(16.0));
+                         let job = if up { "cic-update" } else { "cic-stick" };
+                         let armed = self.confirm == Some(job);
+-                        let b = egui::Button::new(RichText::new(if armed { self.erases() } else if up { "Make update stick".into() } else { "Prepare CIC stick".into() }).strong().color(Color32::WHITE))
++                        let b = egui::Button::new(RichText::new(if armed { self.erases() } else if up { "製作更新隨身碟".into() } else { "製作 CIC 隨身碟".into() }).strong().color(Color32::WHITE))
+                             .fill(if armed { RED.gamma_multiply(0.6) } else { BLUE }).min_size(egui::vec2(220.0, 32.0));
                          if ui.add(b).clicked() {
                              self.erase_click(job, ctx);
                          }
 -                        ui.label("one USB stick in this laptop, 32 GB or less: it is erased.");
 +                        ui.label("在這台筆電插入一支 32 GB 以下的 USB 隨身碟：資料會被清除。");
                      });
-                     step(ui, "3", if up { "Car: ignition on, wait 2 min. Stick into the GLOVEBOX USB. A menu comes up: turn the iDrive \
-                         knob to Update CarPlay, press. It restarts by itself. Don't pull it before." } else if cp { "Car: ignition on, wait 2 min. Stick into the GLOVEBOX USB. A menu comes up: turn the iDrive \
-@@ -995,7 +997,7 @@ impl App {
-                         if ui.add(egui::Button::new("Read CIC result").min_size(egui::vec2(160.0, 28.0))).clicked() {
+-                    step(ui, "3", if up { "Car: ignition on, wait 2 min. Stick into the GLOVEBOX USB. A menu comes up: turn the iDrive \
+-                        knob to Update CarPlay, press. It restarts by itself. Don't pull it before." } else if cp { "Car: ignition on, wait 2 min. Stick into the GLOVEBOX USB. A menu comes up: turn the iDrive \
+-                        knob to Install CarPlay, press. It restarts by itself. Don't pull it before." } else { "Car: ignition on, wait until the CIC has started. Stick into \
+-                        the car's USB. It installs and restarts by itself. Don't pull it before." });
+-                    step(ui, "4", if up { "Stick out, iPhone in as before." } else if cp { "Stick out. CD/Multimedia > CarPlay > Connect, iPhone into the glovebox USB, allow CarPlay. \
+-                        First time: 1-2 min." } else if new { "Stick out, phone in with a data cable: Multimedia > Android Auto > Connect." } else { "Stick out, phone in with a data cable: Multimedia > Android Auto > Conectar Android Auto." });
++                    step(ui, "3", if up { "車上：開啟電門，等 2 分鐘。隨身碟插入手套箱 USB。出現選單後，轉動 iDrive 旋鈕到 Update CarPlay 並按下。車機會自行重啟，重啟前不要拔除。" } else if cp { "車上：開啟電門，等 2 分鐘。隨身碟插入手套箱 USB。出現選單後，轉動 iDrive 旋鈕到 Install CarPlay 並按下。車機會自行重啟，重啟前不要拔除。" } else { "車上：開啟電門，等 CIC 啟動完成。隨身碟插入車上 USB。車機會自行安裝並重啟，完成前不要拔除。" });
++                    step(ui, "4", if up { "拔掉隨身碟，照之前的方式插入 iPhone。" } else if cp { "拔掉隨身碟。CD/Multimedia > CarPlay > Connect，iPhone 插入手套箱 USB，允許 CarPlay。第一次需 1 到 2 分鐘。" } else if new { "拔掉隨身碟，用傳輸線插入手機：Multimedia > Android Auto > Connect。" } else { "Stick out, phone in with a data cable: Multimedia > Android Auto > Conectar Android Auto." });
+                     ui.horizontal_wrapped(|ui| {
+                         ui.label(RichText::new("5").strong().color(BLUE).size(16.0));
+-                        if ui.add(egui::Button::new("Read CIC result").min_size(egui::vec2(160.0, 28.0))).clicked() {
++                        if ui.add(egui::Button::new("讀取 CIC 結果").min_size(egui::vec2(160.0, 28.0))).clicked() {
                              self.start("cic-result", ctx);
                          }
 -                        ui.label("not working? Stick back in this laptop: it tells you what to do.");
 +                        ui.label("無法運作？把隨身碟插回這台筆電，程式會告訴你怎麼做。");
                      });
                      if cp {
-                         ui.hyperlink_to("Wireless on CIC, get the adapter: TP-Link Archer T2UB Nano (the one WITH Bluetooth)", ADAPTER_CIC);
-@@ -1049,8 +1051,8 @@ impl App {
+-                        ui.hyperlink_to("Wireless on CIC, get the adapter: TP-Link Archer T2UB Nano (the one WITH Bluetooth)", ADAPTER_CIC);
++                        ui.hyperlink_to("CIC 無線功能，購買網卡：TP-Link Archer T2UB Nano（含藍牙的版本）", ADAPTER_CIC);
+                     }
+                 });
+                 egui::Frame::group(ui.style()).inner_margin(10.0).show(ui, |ui| {
+                     ui.set_width(ui.available_width());
+-                    egui::CollapsingHeader::new("Common problems and answers").default_open(false).show(ui, |ui| {
++                    egui::CollapsingHeader::new("常見問題與解答").default_open(false).show(ui, |ui| {
+                         let qa = |ui: &mut egui::Ui, q: &str, a: &str| {
+                             ui.label(RichText::new(q).strong());
+                             ui.add(egui::Label::new(RichText::new(a).weak()).wrap());
+                             ui.add_space(4.0);
+                         };
+                         if cp {
+-                            qa(ui, "The menu says CIC Unsupported", "With Install CarPlay in the menu: the coding is missing, REMOTE_HMI = aktiv in \
+-                                CIC / HU_CIC. With only Extract FS0 and Close: your CIC software is not known to CarPlay yet. Nothing is changed.");
+-                            qa(ui, "CarPlay opens by itself and you don't want that", "Stick in again: menu > Config > Auto-open: OFF.");
+-                            qa(ui, "Nothing happens when the stick is in", "Wait until the CIC has fully started (2 min), then plug in. Use the \
+-                                glovebox port. Make the stick again with this app; try another stick (USB 2, 32 GB or less).");
+-                            qa(ui, "No CarPlay in the CD/Multimedia menu", "Check the coding: REMOTE_HMI = aktiv in CIC / HU_CIC. It is on already? A known bug of CarPlay on CIC software B1003-500-0947B, not your car: wait for its next version. \
+-                                Then plug the stick in once more. Read CIC result says if the install itself worked.");
+-                            qa(ui, "CarPlay is in the menu, the iPhone does not connect", "No MFi files on the stick (Read CIC result says so), \
+-                                the iPhone not in the glovebox port, or a charge-only cable. iPhone: Settings > General > CarPlay must be allowed. \
+-                                Wait 2 minutes the first time.");
+-                            qa(ui, "No sound in calls or Siri", "Code SVS = aktiv in CIC / HU_CIC.");
+-                            qa(ui, "Wireless CarPlay", "Needs a USB Wi-Fi + Bluetooth stick with the RTL8821CU chip (TP-Link Archer T2UB Nano). \
+-                                The T2U Nano (no B, no Bluetooth) is for the original NBT and does not work here. \
+-                                Get wired CarPlay working first.");
+-                            qa(ui, "\"This CIC's software is not supported\"", "CarPlay knows most 2009-2012 CIC software, not all. Nothing \
+-                                is broken; a newer version of this app may bring yours.");
+-                            qa(ui, "Take CarPlay off again", "Remove CarPlay, below: it makes the project's remove stick, no menu. Or on the install stick: Uninstall CarPlay in the menu.");
++                            qa(ui, "選單顯示 CIC Unsupported", "選單中有 Install CarPlay 時：缺少編碼，請在 CIC / HU_CIC 設定 REMOTE_HMI = aktiv。只有 Extract FS0 和 Close 時：CarPlay 尚不認得你的 CIC 軟體。沒有任何變更。");
++                            qa(ui, "不想讓 CarPlay 自動開啟", "再次插入隨身碟：選單 > Config > Auto-open: OFF。");
++                            qa(ui, "插入隨身碟後沒有任何反應", "等 CIC 完全啟動（2 分鐘）後再插入。使用手套箱的 USB 埠。用本程式重新製作隨身碟；換另一支試試（USB 2，32 GB 以下）。");
++                            qa(ui, "CD/Multimedia 選單中沒有 CarPlay", "檢查編碼：CIC / HU_CIC 的 REMOTE_HMI = aktiv。已經開了？這是 CarPlay 在 CIC 軟體 B1003-500-0947B 上的已知問題，不是你的車：請等下一版。之後再插一次隨身碟。「讀取 CIC 結果」會顯示安裝本身是否成功。");
++                            qa(ui, "選單中有 CarPlay，但 iPhone 連不上", "隨身碟上沒有 MFi 檔案（「讀取 CIC 結果」會顯示）、iPhone 沒插在手套箱埠，或用了只能充電的線。iPhone：設定 > 一般 > CarPlay 必須允許。第一次請等 2 分鐘。");
++                            qa(ui, "通話或 Siri 沒有聲音", "在 CIC / HU_CIC 編碼 SVS = aktiv。");
++                            qa(ui, "無線 CarPlay", "需要使用 RTL8821CU 晶片的 USB Wi-Fi + 藍牙網卡（TP-Link Archer T2UB Nano）。T2U Nano（沒有 B、沒有藍牙）是給原版 NBT 用的，這裡不能用。請先讓有線 CarPlay 正常運作。");
++                            qa(ui, "「This CIC's software is not supported」（不支援此 CIC 軟體）", "CarPlay 認得大部分 2009 到 2012 年的 CIC 軟體，但不是全部。沒有任何損壞；本程式的新版本可能會支援你的版本。");
++                            qa(ui, "移除 CarPlay", "使用下方的「移除 CarPlay」：會製作原專案的移除隨身碟，不含選單。或在安裝隨身碟的選單中選 Uninstall CarPlay。");
+                         } else {
+-                            qa(ui, "Nothing happens when the stick is in", "Wait until the CIC has fully started, then plug in. Make the stick \
+-                                again with this app; try another stick.");
+-                            qa(ui, "No Android Auto in the Multimedia menu", "The coding is missing (REMOTE_HMI = aktiv), the CIC's split screen \
+-                                is on (turn it off), or the CIC software is not supported: Read CIC result tells you which.");
+-                            qa(ui, "Take Android Auto off, or go back to the older version", "The project page, below: Releases > \
+-                                AAPlugin-Uninstaller. Unpack it on an empty FAT32 stick and plug it into the car.");
+-                            qa(ui, "The phone does not connect", "Your own head-unit certificate must be on the stick, and a data cable.");
++                            qa(ui, "插入隨身碟後沒有任何反應", "等 CIC 完全啟動後再插入。用本程式重新製作隨身碟；換另一支試試。");
++                            qa(ui, "Multimedia 選單中沒有 Android Auto", "缺少編碼（REMOTE_HMI = aktiv）、CIC 分割畫面開著（請關閉），或不支援此 CIC 軟體：「讀取 CIC 結果」會顯示是哪一種。");
++                            qa(ui, "移除 Android Auto，或退回舊版", "到下方專案頁面：Releases > AAPlugin-Uninstaller。解壓到空的 FAT32 隨身碟後插到車上。");
++                            qa(ui, "手機連不上", "隨身碟上必須有你自己的車機憑證，並使用資料傳輸線。");
+                         }
+                     });
+                     ui.horizontal_wrapped(|ui| {
+                         if cp {
+                             let armed = self.confirm == Some("cic-remove");
+-                            let mut b = egui::Button::new(if armed { self.erases() } else { "Remove CarPlay".into() }).min_size(egui::vec2(160.0, 28.0));
++                            let mut b = egui::Button::new(if armed { self.erases() } else { "移除 CarPlay".into() }).min_size(egui::vec2(160.0, 28.0));
+                             if armed {
+                                 b = b.fill(RED.gamma_multiply(0.35));
+                             }
+@@ -1049,8 +1029,8 @@ impl App {
                              }
                          }
                          let project = if cp { crate::cic::CPL_PROJECT } else { crate::cic::PROJECT };
@@ -268,7 +537,7 @@ index 88352ef..4b71e48 100644
                      });
                  });
              });
-@@ -1074,7 +1076,7 @@ impl App {
+@@ -1074,7 +1054,7 @@ impl App {
          };
          ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
              ui.add_space(10.0);
@@ -277,7 +546,7 @@ index 88352ef..4b71e48 100644
              for g in Unit::ALL {
                  let b = item(ui, self.tab == 0 && self.group == g, g.short()).on_hover_text(g.years());
                  if unit == Some(g) {
-@@ -1093,12 +1095,12 @@ impl App {
+@@ -1093,12 +1073,12 @@ impl App {
              };
              tool(ui, 4, "CIC");
              ui.add_space(12.0);
@@ -295,29 +564,45 @@ index 88352ef..4b71e48 100644
          });
          ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
              ui.add_space(8.0);
-@@ -1129,17 +1131,17 @@ impl App {
+@@ -1122,26 +1102,26 @@ impl App {
+     /// Install for someone: the car is somewhere else, reached through car-link.exe and a VPN
+     fn remote_ui(&mut self, ui: &mut egui::Ui, running: bool) {
+         for t in [
+-            "1. The customer: laptop with the ENET cable in the car and any VPN app on; your PC on the same VPN.",
+-            "2. The customer runs car-link.exe (from this folder, send them only that file) and reads you its code and VPN address.",
+-            "3. Type them here. The line above turns green: then open their head unit in the menu, Check and Install as usual.",
++            "1. 客戶端：筆電用 ENET 網路線接車，開啟任一 VPN；你的電腦連到同一個 VPN。",
++            "2. 客戶執行 car-link.exe（在本資料夾中，只需傳這個檔案給對方），並把代碼和 VPN 位址告訴你。",
++            "3. 在此輸入。上方狀態列變綠後，從選單開啟對方的車機頁面，照常按「檢查」和「安裝」。",
+         ] {
              ui.label(t);
          }
          egui::Grid::new("remote").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
 -            ui.label("Customer's address");
+-            ui.add_enabled_ui(!running, |ui| field(ui, &mut self.remote_addr, "VPN address, e.g. 100.101.102.103", 260.0));
 +            ui.label("客戶的位址");
-             ui.add_enabled_ui(!running, |ui| field(ui, &mut self.remote_addr, "VPN address, e.g. 100.101.102.103", 260.0));
++            ui.add_enabled_ui(!running, |ui| field(ui, &mut self.remote_addr, "VPN 位址，例如 100.101.102.103", 260.0));
              ui.end_row();
 -            ui.label("Car link code");
 +            ui.label("車輛連線代碼");
              ui.add_enabled_ui(!running, |ui| field(ui, &mut self.remote_code, "6 digits", 120.0));
              ui.end_row();
 -            ui.label("Head unit SSH key");
+-            ui.add_enabled_ui(!running, |ui| field(ui, &mut self.host_key, "optional: SHA256:... from an earlier Check", 260.0));
 +            ui.label("車機 SSH 金鑰");
-             ui.add_enabled_ui(!running, |ui| field(ui, &mut self.host_key, "optional: SHA256:... from an earlier Check", 260.0));
++            ui.add_enabled_ui(!running, |ui| field(ui, &mut self.host_key, "選填：先前「檢查」顯示的 SHA256:…", 260.0));
              ui.end_row();
          });
 -        ui.label("Leave address and code empty for a car on your own cable.");
+-        ui.label(RichText::new("Optional: with the key from an earlier job on that car, the app logs in only to that head unit. Every job shows the key in Details.").weak().size(12.5));
+-        ui.label(RichText::new("Any remote-desktop app the customer already has works too: they share the code, you connect.").weak().size(12.5));
 +        ui.label("若車輛直接接在你的網路線上，位址與代碼請留空。");
-         ui.label(RichText::new("Optional: with the key from an earlier job on that car, the app logs in only to that head unit. Every job shows the key in Details.").weak().size(12.5));
-         ui.label(RichText::new("Any remote-desktop app the customer already has works too: they share the code, you connect.").weak().size(12.5));
++        ui.label(RichText::new("選填：填入該車先前工作的金鑰後，程式只會登入那台車機。每次工作的「詳細資訊」都會顯示金鑰。").weak().size(12.5));
++        ui.label(RichText::new("客戶現有的任何遠端桌面軟體也可以：他們分享代碼，你來連線。").weak().size(12.5));
      }
-@@ -1154,7 +1156,7 @@ impl App {
+ 
+     /// the Apps list of the head unit picked in the menu
+@@ -1154,14 +1134,14 @@ impl App {
          let packages = self.s.lock().unwrap().packages; // None: still looking (a few seconds): no line yet
          match packages {
              Some(n) if n == total => {
@@ -326,7 +611,16 @@ index 88352ef..4b71e48 100644
              }
              // run from inside the zip: Windows unpacks only the exe to a temp folder, the packages are not next to it
              _ if self.exe_dir.to_string_lossy().to_lowercase().contains("\\appdata\\local\\temp\\") => {
-@@ -1182,16 +1184,13 @@ impl App {
+-                ui.label(RichText::new("This app runs from inside the zip. Close it, right-click the zip > Extract All, then run NBT-CarPlay.exe from the unzipped folder.").small().color(ORANGE));
++                ui.label(RichText::new("本程式正在 zip 壓縮檔內執行。請關閉它，對 zip 按右鍵 > 解壓縮全部，再從解壓後的資料夾執行 NBT-CarPlay.exe。").small().color(ORANGE));
+             }
+             Some(n) => {
+-                ui.label(RichText::new(format!("{n} of {total} app packages on this laptop. Open this app once with internet (Wi-Fi) before you go to the car: it gets the rest by itself.")).small().color(ORANGE));
++                ui.label(RichText::new(format!("這台筆電有 {n} / {total} 個應用程式套件。上車前請在有網路（Wi-Fi）時開啟本程式一次，它會自動下載其餘套件。")).small().color(ORANGE));
+             }
+             None => {}
+         }
+@@ -1182,16 +1162,13 @@ impl App {
          if !fixes.is_empty() {
              // a Check that names the fix opens the list
              let open = (log.contains("click Fix iDrive controller") || crate::test_hook("NBT_GUI_FIXES").is_some()).then_some(true);
@@ -348,7 +642,7 @@ index 88352ef..4b71e48 100644
                      ui.separator();
                  }
                  for a in fixes {
-@@ -1218,14 +1217,14 @@ impl App {
+@@ -1218,14 +1195,14 @@ impl App {
                  });
              }
              if a.new {
@@ -366,7 +660,7 @@ index 88352ef..4b71e48 100644
                  }
                  Btn::Open(action, label) => {
                      // its author's installer, on this laptop: it connects, installs and removes by itself
-@@ -1239,7 +1238,7 @@ impl App {
+@@ -1239,7 +1216,7 @@ impl App {
                      if sure {
                          let key = first;
                          let armed = self.confirm == Some(key);
@@ -375,7 +669,7 @@ index 88352ef..4b71e48 100644
                          if armed {
                              b = b.fill(RED.gamma_multiply(0.6));
                          }
-@@ -1251,11 +1250,11 @@ impl App {
+@@ -1251,11 +1228,11 @@ impl App {
                      }
                  }
                  Btn::App => {
@@ -389,7 +683,7 @@ index 88352ef..4b71e48 100644
                          let no_ssh = { let g = self.s.lock().unwrap(); g.car.is_none() && g.searched && g.cable } && remote_target(&self.remote_addr, &self.remote_code).is_none();
                          if a.unit == Unit::Nbt && no_ssh {
                              // SSH closed (a stock NBT): the stick steps first, then the app goes on by itself
-@@ -1280,12 +1279,12 @@ impl App {
+@@ -1280,12 +1257,12 @@ impl App {
              ui.hyperlink_to(RichText::new(label).size(12.0), url);
          }
          if let Some(url) = a.page {
@@ -405,7 +699,7 @@ index 88352ef..4b71e48 100644
                  if a.url.is_empty() {
                      ui.label(RichText::new(a.by).size(12.0));
                  } else {
-@@ -1298,7 +1297,7 @@ impl App {
+@@ -1298,7 +1275,7 @@ impl App {
      /// a Remove / Undo button: asks once more before its job; true when the job should start now (Btn::App picks it)
      fn armed(&mut self, ui: &mut egui::Ui, key: &'static str, label: &str, action: &'static str, ctx: &egui::Context) -> bool {
          let armed = self.confirm == Some(key);
@@ -414,7 +708,7 @@ index 88352ef..4b71e48 100644
          if armed {
              b = b.fill(RED.gamma_multiply(0.35));
          }
-@@ -1332,7 +1331,7 @@ impl App {
+@@ -1332,7 +1309,7 @@ impl App {
  
      fn button(&mut self, ui: &mut egui::Ui, action: &'static str, label: &str, confirm: bool, ctx: &egui::Context) {
          let armed = self.confirm == Some(action);
@@ -423,7 +717,7 @@ index 88352ef..4b71e48 100644
          let mut b = egui::Button::new(text).min_size(egui::vec2(132.0, 34.0));
          if armed {
              b = b.fill(RED.gamma_multiply(0.35));
-@@ -1447,11 +1446,11 @@ impl eframe::App for App {
+@@ -1447,11 +1424,11 @@ impl eframe::App for App {
              }
              let g = self.group;
              let (title, about_it) = match self.tab {
@@ -440,7 +734,7 @@ index 88352ef..4b71e48 100644
                  _ => (g.short(), g.years()),
              };
              ui.horizontal(|ui| {
-@@ -1468,43 +1467,39 @@ impl eframe::App for App {
+@@ -1468,43 +1445,39 @@ impl eframe::App for App {
              let status = |ui: &mut egui::Ui| {
                  ui.horizontal(|ui| match (&car, searched, running) {
                      _ if incomplete_link => {
@@ -493,27 +787,29 @@ index 88352ef..4b71e48 100644
                      }
                  });
              };
-@@ -1533,16 +1528,16 @@ impl eframe::App for App {
+@@ -1533,16 +1506,16 @@ impl eframe::App for App {
                              status(ui);
                              // user root, always: only its password is asked
                              ui.horizontal(|ui| {
 -                                ui.label("Root password").on_hover_text("User root. The password that came with your SSH unlock.");
-+                                ui.label("Root 密碼").on_hover_text("使用者 root。密碼為你的 SSH 解鎖所附的那組。");
-                                 ui.add_enabled_ui(!running, |ui| secret(ui, &mut self.password, "from your SSH unlock", 200.0, &mut self.show_password));
+-                                ui.add_enabled_ui(!running, |ui| secret(ui, &mut self.password, "from your SSH unlock", 200.0, &mut self.show_password));
 -                                ui.add_enabled(!running, egui::Checkbox::new(&mut self.remember, "Remember"));
++                                ui.label("Root 密碼").on_hover_text("使用者 root。密碼為你的 SSH 解鎖所附的那組。");
++                                ui.add_enabled_ui(!running, |ui| secret(ui, &mut self.password, "SSH 解鎖時附的密碼", 200.0, &mut self.show_password));
 +                                ui.add_enabled(!running, egui::Checkbox::new(&mut self.remember, "記住"));
                              });
                          });
                          if !running && code.is_none() {
                              let next = if car.is_some() {
-                                 "Next: click Check. It reads your head unit and says what to do."
+-                                "Next: click Check. It reads your head unit and says what to do."
++                                "下一步：按「檢查」。程式會讀取車機並告訴你怎麼做。"
                              } else {
 -                                "Not sure which head unit you have? Cable in, then click Check: the app finds out and opens its page."
 +                                "不確定車機型號？接上網路線後按「檢查」，程式會自動判斷並開啟對應頁面。"
                              };
                              egui::Frame::group(ui.style()).stroke(egui::Stroke::new(1.0, AMBER)).inner_margin(10.0).show(ui, |ui| {
                                  ui.set_width(ui.available_width());
-@@ -1557,7 +1552,7 @@ impl eframe::App for App {
+@@ -1557,21 +1530,21 @@ impl eframe::App for App {
                          let max = (ui.available_height() - below - if ours { 46.0 } else { 0.0 }).max(130.0);
                          egui::ScrollArea::vertical().id_salt(("apps", g.arg())).max_height(max).auto_shrink([false, true]).show(ui, |ui| {
                              self.apps_ui(ui, car.is_some(), &log, &ctx);
@@ -522,7 +818,13 @@ index 88352ef..4b71e48 100644
                                  for t in g.before() {
                                      ui.label(*t);
                                  }
-@@ -1569,9 +1564,9 @@ impl eframe::App for App {
+-                                ui.label(RichText::new("The laptop does not sleep or lock while a job runs. Every job is saved in nbt-aa-history.txt.").weak());
+-                                if ui.button("Open history").clicked() {
++                                ui.label(RichText::new("工作執行中筆電不會睡眠或鎖定。每次工作都記錄在 nbt-aa-history.txt。").weak());
++                                if ui.button("開啟歷史紀錄").clicked() {
+                                     let _ = crate::system_cmd(r"System32\notepad.exe").arg(self.exe_dir.join("nbt-aa-history.txt")).spawn();
+                                 }
+                             });
                          });
                          if ours {
                              ui.horizontal_wrapped(|ui| {
@@ -535,7 +837,122 @@ index 88352ef..4b71e48 100644
                              });
                          }
                      });
-@@ -1685,8 +1680,8 @@ impl eframe::App for App {
+@@ -1588,7 +1561,7 @@ impl eframe::App for App {
+                 let file = |l: &str| l.split_whitespace().next().unwrap_or("").to_string();
+                 let now = match last.split_once(' ') {
+                     Some(("write", rest)) => format!("Copying {}", file(rest)),
+-                    Some(("same", rest)) => format!("Already there: {}", file(rest)),
++                    Some(("same", rest)) => format!("已經存在：{}", file(rest)),
+                     Some(("copy", rest)) => format!("Copying {}", file(rest)),
+                     Some(("card", rest)) => format!("SD card: {}", rest.to_lowercase()),
+                     _ => last.to_string(),
+@@ -1596,45 +1569,45 @@ impl eframe::App for App {
+                 ui.horizontal(|ui| {
+                     ui.spinner();
+                     ui.label(now.as_str());
+-                    if action == "radxa-make" && ui.button("Stop").on_hover_text("The card is then not finished.").clicked() {
++                    if action == "radxa-make" && ui.button("Stop").on_hover_text("因此卡片尚未完成。").clicked() {
+                         self.s.lock().unwrap().stop = true;
+                     }
+                 });
+                 if self.close_warned {
+-                    ui.colored_label(RED, if action == "radxa-make" { "The card is still being written. Wait, or click Stop first." } else { "Please wait: closing now would leave the job half done." });
++                    ui.colored_label(RED, if action == "radxa-make" { "卡片仍在寫入中。請等待，或先按停止。" } else { "請稍候：現在關閉會讓工作中斷在一半。" });
+                 }
+             } else if let Some(c) = code {
+                 let (color, text) = if c == 0 {
+                     let t = match action {
+-                        "install" => "Done. The head unit is restarting: keep the ignition on 2 minutes.",
+-                        "uninstall" if log.contains("nothing to remove") => "Not installed: nothing to remove.",
+-                        "uninstall" if log.contains("NBT Evo ID4 removed") => "Removed. Now turn the ignition off, wait until the screen is dark, then on again.",
+-                        "uninstall" => "Removed. The head unit is restarting.",
+-                        "reboot" => "The head unit is restarting.",
+-                        "logs" => "Logs saved: the file is named in the details below.",
+-                        "radxa-make" | "radxa-sd" => "SD card ready. Put it into the Radxa and power it; Set up Radxa after 3 minutes.",
+-                        "radxa-setup" => "Radxa set up: it restarts by itself as the car Wi-Fi. Then plug it into the NBT and tick it once: BACK, OPTION, Settings > Connections > Wired.",
+-                        "radxa-check" => "Radxa checked - see the details below.",
+-                        "stick-normal" => "Your stick is a normal empty one again.",
+-                        "off-stick" => "Emergency stick ready. In the car: phone out, stick in, restart the head unit.",
+-                        "ssh-stick" => "USB stick ready. Now steps 3 and 4 in the car.",
+-                        "cic-stick" => "CIC stick ready. Now step 3 in the car.",
+-                        "cic-update" => "Update stick ready. Now step 3 in the car: Update CarPlay.",
+-                        "id6-installer" => "The ID6 App Installer is open: tick your apps there. Leave Strobe and MApps off.",
+-                        "mynbt-apps" => "The myNBT Apps Manager is opening: Connect, pick your apps. Leave its CarPlay alone, yours stays.",
+-                        "bav-ssh" => "Bavarian SSH Client is open: leave Car IP blank, Enable SSH, then Check here.",
+-                        "evo-ssh" => "NBT EVO software 007.xxx: the SSH tool is open. A charger on the car, then its steps.",
+-                        "mgu-ssh" => "MGU-SSH is open (as administrator): back up the coding first, then its one-click flow.",
+-                        "mgu-first-install" => "The mgu Store installer is open in its own window: answer its questions there.",
+-                        "mgu-uninstall" => "The mgu Store remover is open in its own window: it asks before it removes anything.",
+-                        "cic-remove" => "Remove stick ready. In the car: CIC fully started, stick into the glovebox USB, wait for the restart.",
+-                        "cic-result" => "The CIC's report is in the details below.",
+-                        "knob-fix" if log.contains("fix added") => "Controller fix by esysmax added. The head unit is restarting: then try the iDrive controller in CarPlay.",
+-                        "knob-unfix" if log.contains("fix removed") => "Controller fix removed. The head unit is restarting.",
+-                        "online-fix" if log.contains("online fix done") => "Fixed, by esysmax. The head unit is restarting: My BMW and remote lock should come back after a few minutes.",
+-                        "online-undo" if log.contains("fix undone") => "Undone. The head unit is restarting.",
++                        "install" => "完成。車機正在重新啟動：電門保持開啟 2 分鐘。",
++                        "uninstall" if log.contains("nothing to remove") => "尚未安裝：沒有可移除的項目。",
++                        "uninstall" if log.contains("NBT Evo ID4 removed") => "已移除。現在關閉電門，等螢幕全黑後再開啟。",
++                        "uninstall" => "已移除。車機正在重新啟動。",
++                        "reboot" => "車機正在重新啟動。",
++                        "logs" => "紀錄已儲存：檔名顯示在下方詳細資訊。",
++                        "radxa-make" | "radxa-sd" => "SD 卡已就緒。插入 Radxa 並通電；3 分鐘後再設定 Radxa。",
++                        "radxa-setup" => "Radxa 設定完成：會自行重新啟動成為車用 Wi-Fi。接著插到 NBT 並勾選一次：BACK、OPTION、Settings > Connections > Wired。",
++                        "radxa-check" => "Radxa 檢查完成，請看下方詳細資訊。",
++                        "stick-normal" => "隨身碟已還原成一般空白隨身碟。",
++                        "off-stick" => "緊急隨身碟已就緒。車上：拔掉手機、插入隨身碟、重新啟動車機。",
++                        "ssh-stick" => "USB 隨身碟已就緒。接著到車上做步驟 3 和 4。",
++                        "cic-stick" => "CIC 隨身碟已就緒。接著到車上做步驟 3。",
++                        "cic-update" => "更新隨身碟已就緒。接著到車上做步驟 3：Update CarPlay。",
++                        "id6-installer" => "ID6 App Installer 已開啟：在裡面勾選應用程式。Strobe 和 MApps 不要勾。",
++                        "mynbt-apps" => "myNBT Apps Manager 正在開啟：按 Connect，選擇應用程式。不要動它的 CarPlay，保留你原有的。",
++                        "bav-ssh" => "Bavarian SSH Client 已開啟：Car IP 留空，按 Enable SSH，再回這裡按「檢查」。",
++                        "evo-ssh" => "NBT EVO 軟體 007.xxx：SSH 工具已開啟。車輛接上充電器，再依工具步驟操作。",
++                        "mgu-ssh" => "MGU-SSH 已開啟（系統管理員）：先備份編碼，再執行它的一鍵流程。",
++                        "mgu-first-install" => "mgu Store 安裝程式已在獨立視窗開啟：請在該視窗回答問題。",
++                        "mgu-uninstall" => "mgu Store 移除程式已在獨立視窗開啟：移除前會先詢問。",
++                        "cic-remove" => "移除用隨身碟已就緒。車上：CIC 完全啟動後，隨身碟插入手套箱 USB，等待重新啟動。",
++                        "cic-result" => "CIC 的報告在下方詳細資訊。",
++                        "knob-fix" if log.contains("fix added") => "已加入 esysmax 的旋鈕修復。車機正在重新啟動：之後在 CarPlay 中試試 iDrive 旋鈕。",
++                        "knob-unfix" if log.contains("fix removed") => "已移除旋鈕修復。車機正在重新啟動。",
++                        "online-fix" if log.contains("online fix done") => "已修復（esysmax）。車機正在重新啟動：My BMW 和遠端上鎖應會在幾分鐘後恢復。",
++                        "online-undo" if log.contains("fix undone") => "已復原。車機正在重新啟動。",
+                         "online-fix" | "online-undo" | "knob-fix" | "knob-unfix" => UNCHANGED,
+-                        "ssh-open" => "SSH set for good. Install CarPlay now; later let the car sleep: SSH then answers on port 22.",
++                        "ssh-open" => "SSH 已永久設定。現在可安裝 CarPlay；之後讓車輛休眠，SSH 就會在連接埠 22 回應。",
+                         _ => "Done.",
+                     };
+                     // a check says its own verdict: "All good ..." or the first thing to do
+@@ -1657,16 +1630,16 @@ impl eframe::App for App {
+                         ("cic-result", _) if log.lines().any(|l| l.starts_with("RESULT: ")) => (GREEN,
+                             log.lines().find_map(|l| l.strip_prefix("RESULT: ")).unwrap_or_default().to_string()),
+                         ("cic-stick", _) if log.contains("CarPlay will NOT connect") => (AMBER,
+-                            "Stick ready, but without your MFi identity: CarPlay will not connect until your own is on it (step 1).".to_string()),
++                            "隨身碟已就緒，但缺少你的 MFi 身分檔：放入自己的檔案前，CarPlay 不會連線（步驟 1）。".to_string()),
+                         ("cic-stick", _) if log.contains("will NOT connect") => (AMBER,
+-                            "Stick ready, but without your certificate: Android Auto will not connect until your own is on it (step 1).".to_string()),
+-                        ("install", _) if log.contains("already installed: nothing to do") => (GREEN, "Already installed: nothing to do.".to_string()),
++                            "隨身碟已就緒，但缺少你的憑證：放入自己的憑證前，Android Auto 不會連線（步驟 1）。".to_string()),
++                        ("install", _) if log.contains("already installed: nothing to do") => (GREEN, "已經安裝，不需任何動作。".to_string()),
+                         ("check" | "radxa-check", Some(v)) if v.starts_with("To do") => (AMBER, v),
+                         ("check" | "radxa-check", Some(v)) => (GREEN, v),
+                         _ => (GREEN, t.to_string()),
+                     }
+                 } else {
+-                    let e = log.lines().rev().find_map(|l| l.trim().strip_prefix("ERROR: ")).unwrap_or("The job stopped before it was done.");
++                    let e = log.lines().rev().find_map(|l| l.trim().strip_prefix("ERROR: ")).unwrap_or("工作在完成前中止。");
+                     let code = log.lines().rev().find_map(|l| l.trim().strip_prefix("ERROR CODE: ")).map(|c| format!("{c}: ")).unwrap_or_default();
+                     (RED, format!("{code}{e}"))
+                 };
+@@ -1677,7 +1650,7 @@ impl eframe::App for App {
+                     copy_menu(&ui.add(egui::Label::new(RichText::new(&text).color(color).strong()).wrap()), &text);
+                     if let Some(h) = help {
+                         ui.add_space(4.0);
+-                        copy_menu(&ui.add(egui::Label::new(RichText::new(format!("What to do: {h}"))).wrap()), h);
++                        copy_menu(&ui.add(egui::Label::new(RichText::new(format!("處理方式：{h}"))).wrap()), h);
+                     }
+                 });
+             }
+@@ -1685,8 +1658,8 @@ impl eframe::App for App {
              if log.is_empty() {
                  return;
              }
@@ -546,7 +963,7 @@ index 88352ef..4b71e48 100644
                      ui.ctx().copy_text(log.to_string());
                  }
                  egui::ScrollArea::vertical().stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
-@@ -1744,7 +1739,7 @@ fn field(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
+@@ -1744,7 +1717,7 @@ fn field(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
  fn secret(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32, show: &mut bool) {
      ui.horizontal(|ui| {
          text_box(ui, text, hint, width, !*show);
@@ -555,7 +972,32 @@ index 88352ef..4b71e48 100644
              *show = !*show;
          }
      });
-@@ -1949,44 +1944,28 @@ const MGU_STORE: &str = "https://github.com/robertnisipeanu/mgu-store";
+@@ -1766,7 +1739,7 @@ fn no_window(gl: &str) {
+     if let Ok(first) = std::env::var(DIRECTX) {
+         why = format!("OpenGL: {first}\nDirectX: {gl}");
+     } else {
+-        // waits for it, so the "one window at a time" guard stays held
++        // waits for it, so the "一次只能開一個視窗" guard stays held
+         match std::env::current_exe().and_then(|e| std::process::Command::new(e).env(DIRECTX, gl.replace('\0', " ")).status()) {
+             Ok(_) => return, // it opened, or it said why not
+             Err(e) => why = format!("{why}\nDirectX: {e}"),
+@@ -1775,7 +1748,7 @@ fn no_window(gl: &str) {
+     #[cfg(windows)]
+     if crate::test_hook("NBT_GUI_SHOT").is_none() {
+         let wide = |s: &str| s.encode_utf16().filter(|c| *c != 0).chain([0]).collect::<Vec<u16>>();
+-        let text = wide(&format!("The window could not open on this PC.\n\nWhat to do: install the newest graphics driver from your laptop's maker, restart Windows and try again. If you use Remote Desktop, start the app on the laptop itself.\n\n{why}"));
++        let text = wide(&format!("此電腦無法開啟視窗。\n\n處理方式：安裝筆電原廠最新的顯示卡驅動程式，重新啟動 Windows 後再試。若使用遠端桌面，請直接在筆電上執行。\n\n{why}"));
+         unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), wide("NBT CarPlay").as_ptr(), 0x10) }; // MB_ICONERROR
+     }
+ }
+@@ -1943,170 +1916,116 @@ impl AppEntry {
+ }
+ 
+ /// shown on every early row, and the same words in the README (a test keeps the two alike)
+-const EARLY: &str = "Early access: not yet tested on iDrive 6/7";
++const EARLY: &str = "搶先版：尚未在 iDrive 6/7 上測試";
+ const IDRIVE7_APPS: &str = "https://github.com/cauliflowermossgrape/idrive7-apps";
+ const MGU_STORE: &str = "https://github.com/robertnisipeanu/mgu-store";
  
  static APPS: [AppEntry; 27] = [
      app!("app-nbt", Nbt, "CarPlay + Android Auto", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
@@ -597,6 +1039,21 @@ index 88352ef..4b71e48 100644
 -        the NBT; CarPlay stays. It needs SSH on port 22 (Make SSH permanent) and stops if that is missing. Undo puts it back. \
 -        Owners fixed their cars this way; SSH gone afterwards = use the stick again.",
 -        new: true, btn: Btn::Pair(("online-fix", "Fix"), ("online-undo", "Undo"))),
+-    app!("app-evo-ssh", Evo, "Turn SSH on (once per car)", "Xayanix (nbt-evo-ssh-unlocker)", "https://github.com/Xayanix/nbt-evo-ssh-unlocker",
+-        "Its author's tool turns root SSH on over the ENET cable. NBT EVO software 007.xxx only: the app checks that first.",
+-        "The app first reads the head unit's software version (read only): anything but 007.xxx is refused, because the \
+-        tool's file would stop that head unit from starting. Then it opens the tool (checked, unchanged; it needs Python 3, \
+-        the app says how to get it). In it: Offline self-test, Detect, Test (shows the VIN), tick I understand the risk, \
+-        Unlock SSH, type UNLOCK. A battery charger on the car. The head unit restarts in about 50 s; then leave Root \
+-        password empty and click Check. To close SSH again: the tool's Restore factory (revert). It never touches FSC codes.",
+-        new: true, btn: Btn::Open("evo-ssh", "Open SSH tool")),
+-    app!("app-evo-bavssh", Evo, "Turn SSH on (until restart)", "ssh.bavarian-aa.uk (Bavarian SSH Client, free)", BAVSSH,
+-        "Another free way: its author's client finds the car over the ENET cable and opens SSH until the next restart.",
+-        "Opens its author's own program on this laptop (the official download, checked, unchanged; no Python needed). If \
+-        Windows warns: More info, Run anyway. In it: leave Car IP blank, Enable SSH. Nothing is kept on the head unit: after a \
+-        restart SSH is closed again, so open it again before the next install. Then leave Root password empty and click Check. \
+-        It is free: if anyone sells it to you, it is a scam.",
+-        new: true, btn: Btn::Open("bav-ssh", "Open SSH client")),
 +        "在 NBT 螢幕上使用 Apple CarPlay 與 Android Auto，支援有線或無線，可用 iDrive 旋鈕和方向盤按鍵操作。",
 +        "編碼：在 HU_NBT 開啟 REMOTE_HMI。TERMINAL_UI 請維持原狀：有些車開啟後 iDrive 螢幕變黑。按「安裝」後 NBT 會重新啟動：電門保持開啟 2 分鐘。接著設定手機一次（更新後也要）：手機插入扶手箱 USB 埠（iPhone 解鎖並點「信任」），按住 BACK，按 OPTION，Settings > Connections > Wired 勾選手機。本工具只新增自己的程式檔案；BMW 原廠軟體維持不變，舊版本會與新版本並存。「移除」會刪除這些檔案並重新啟動 NBT。"),
 +    app!("app-nbt-wireless", Nbt, "無線連接，免接手機線", "valinet, JayJay3071, nanaisu (nbt-aacp)", UPSTREAM,
@@ -619,52 +1076,194 @@ index 88352ef..4b71e48 100644
 +        "僅適用於用 USB 隨身碟開啟 SSH 後，My BMW、遠端上鎖、BMW Online 或自動對時失效時。",
 +        "隨身碟的解鎖檔會留在 NBT 上，並阻擋 BMW 的線上連線。「修復」會停止它啟動並重新啟動 NBT；CarPlay 會保留。需要連接埠 22 的 SSH（Make SSH permanent），沒有的話會停止執行。「復原」可改回原狀。有車主用此方法修好；若之後 SSH 消失，請再用一次隨身碟。",
 +        new: true, btn: Btn::Pair(("online-fix", "修復"), ("online-undo", "復原"))),
-     app!("app-evo-ssh", Evo, "Turn SSH on (once per car)", "Xayanix (nbt-evo-ssh-unlocker)", "https://github.com/Xayanix/nbt-evo-ssh-unlocker",
-         "Its author's tool turns root SSH on over the ENET cable. NBT EVO software 007.xxx only: the app checks that first.",
-         "The app first reads the head unit's software version (read only): anything but 007.xxx is refused, because the \
-@@ -2026,12 +2005,12 @@ static APPS: [AppEntry; 27] = [
-         My Vehicle > HUD Plus > tick HUD+ Enable. Untick it before you update or remove. Remove moves it aside (its settings \
-         are kept) and restarts iDrive.",
++    app!("app-evo-ssh", Evo, "開啟 SSH（每台車一次）", "Xayanix (nbt-evo-ssh-unlocker)", "https://github.com/Xayanix/nbt-evo-ssh-unlocker",
++        "使用原作者的工具透過 ENET 網路線開啟 root SSH。僅適用 NBT EVO 軟體 007.xxx：程式會先檢查。",
++        "程式會先讀取車機軟體版本（唯讀）：不是 007.xxx 就拒絕執行，因為該工具寫入的檔案會讓那種車機無法啟動。通過後才開啟工具（已驗證、未修改；需要 Python 3，程式會說明如何取得）。在工具中：Offline self-test、Detect、Test（顯示 VIN）、勾選 I understand the risk、Unlock SSH、輸入 UNLOCK。車輛要接上電瓶充電器。車機約 50 秒後重新啟動；之後 Root 密碼留空，按「檢查」。要關閉 SSH：使用工具的 Restore factory（revert）。它不會更動 FSC 碼。",
++        new: true, btn: Btn::Open("evo-ssh", "開啟 SSH 工具")),
++    app!("app-evo-bavssh", Evo, "開啟 SSH（到重新啟動為止）", "ssh.bavarian-aa.uk (Bavarian SSH Client, free)", BAVSSH,
++        "另一個免費方法：原作者的用戶端透過 ENET 網路線找到車輛，開啟 SSH 直到下次重新啟動。",
++        "在這台筆電開啟原作者的程式（官方下載、已驗證、未修改；不需 Python）。若 Windows 跳出警告：按「其他資訊」>「仍要執行」。在程式中：Car IP 留空，按 Enable SSH。車機上不會保留任何東西：重新啟動後 SSH 會關閉，下次安裝前需再開啟。之後 Root 密碼留空，按「檢查」。此工具免費：若有人向你收費出售，那是詐騙。",
++        new: true, btn: Btn::Open("bav-ssh", "開啟 SSH 用戶端")),
+     app!("app-evo-cpa", Evo, "CarPlay Advanced Settings", "st1ng (nbtevo-carplay-advanced)", NBTEVO,
+-        "Full-screen CarPlay, the iDrive knob in it, directions in the cluster and HUD.",
+-        "It does not turn CarPlay on: CarPlay must already work on the car. After Install iDrive restarts with it. One of \
+-        CarPlay Advanced and Android Auto at a time: Remove the other first. Remove takes it off and restarts iDrive."),
++        "全螢幕 CarPlay、可用 iDrive 旋鈕操作，導航指引顯示在儀表與抬頭顯示器。",
++        "它不會啟用 CarPlay：車上的 CarPlay 必須原本就可使用。安裝後 iDrive 會重新啟動。CarPlay Advanced 和 Android Auto 只能擇一：請先移除另一個。「移除」會刪除它並重新啟動 iDrive。"),
+     app!("app-evo-aa", Evo, "Android Auto", "nanaisu (NBT-AAD)", NBTAAD,
+-        "Android Auto on the screen, over the car's CarPlay Wi-Fi. CarPlay must already work.",
+-        "Connect the Android phone the way wireless CarPlay connects. It adds the Android Auto program, its menu and a \
+-        firewall rule for it; Remove takes them off and puts the firewall file back as it was. One of CarPlay Advanced and \
+-        Android Auto at a time.",
++        "透過車輛的 CarPlay Wi-Fi 在螢幕上使用 Android Auto。CarPlay 必須原本就可使用。",
++        "Android 手機的連接方式與無線 CarPlay 相同。會加入 Android Auto 程式、選單和一條防火牆規則；「移除」會刪除它們並將防火牆檔案還原。CarPlay Advanced 和 Android Auto 只能擇一。",
+         new: true, android_auto: true),
+-    app!("app-evo-id4", Evo, "NBT Evo ID4 (iDrive 4 only)", "Kordoff @ Cars Done (NBT-EVO-ID4-AACP)", EVOID4,
+-        "For an NBT EVO that still has iDrive 4: Android Auto and Apple CarPlay, by cable or wireless. Very new.",
+-        "The app checks that it really is iDrive 4 and installs nothing on any other. SSH must be open. After Install the head unit \
+-        restarts: about a minute without screen, parking sensors and camera, so stand still. Then pair the phone with the car's \
+-        Bluetooth: Multimedia > Android Auto or Apple CarPlay > Open. Wireless needs the car's own Wi-Fi antenna. It adds two folders \
+-        of its own, nothing of BMW's is changed; Remove takes them off, then ignition off and on. Its author calls 1.6 a test \
+-        version; three owners reported CarPlay by cable working with it. We have tried it on a simulated head unit only.",
++    app!("app-evo-id4", Evo, "NBT Evo ID4（僅 iDrive 4）", "Kordoff @ Cars Done (NBT-EVO-ID4-AACP)", EVOID4,
++        "適用仍搭載 iDrive 4 的 NBT EVO：有線或無線的 Android Auto 與 Apple CarPlay。非常新的功能。",
++        "程式會確認確實是 iDrive 4，其他版本一律不安裝。SSH 必須已開啟。安裝後車機會重新啟動：約一分鐘沒有螢幕、停車雷達和攝影機，請保持停車。接著用車輛藍牙配對手機：Multimedia > Android Auto 或 Apple CarPlay > Open。無線功能需要車上原有的 Wi-Fi 天線。它只新增兩個自己的資料夾，不更動 BMW 的任何內容；「移除」後請關閉電門再開啟。原作者稱 1.6 為測試版；有三位車主回報有線 CarPlay 可用。我們只在模擬車機上測試過。",
+         new: true, app: Some(crate::evoid4::APP)),
+     app!("app-evo-hud", Evo, "HUD Plus", "LeongKY (HUD Plus)", HUDPLUS,
+-        "More head-up display pages: shift light, navigation and driving data. Cars with the factory HUD.",
+-        "Tested on X5 F15 and 3 Series F30; the HUD layout is found by itself. After Install iDrive restarts by itself: \
+-        My Vehicle > HUD Plus > tick HUD+ Enable. Untick it before you update or remove. Remove moves it aside (its settings \
+-        are kept) and restarts iDrive.",
++        "更多抬頭顯示器頁面：換檔提示燈、導航與行車資料。適用原廠配備 HUD 的車輛。",
++        "已在 X5 F15 和 3 系列 F30 測試；HUD 版面會自動偵測。安裝後 iDrive 自行重新啟動：My Vehicle > HUD Plus > 勾選 HUD+ Enable。更新或移除前請先取消勾選。「移除」會將它移開（設定保留）並重新啟動 iDrive。",
          new: true, app: Some("hudplus")),
 -    app!("app-evo-id6", Evo, "ID6 Apps (pick yours)", "CalgonDD (Custom-ID6-Apps)", ID6APPS,
-+    app!("app-evo-id6", Evo, "ID6 應用程式（自選）", "CalgonDD (Custom-ID6-Apps)", ID6APPS,
-         "18 apps under My Vehicle, 36 looks: boost, shift light, temperatures, tyres, fault codes, service history, 0-100 timer and more. iDrive 6.",
-         "Opens its author's own installer on this laptop (checked, unchanged; about 780 MB the first time, so click it once at home). In it: Find car (it fills in \
-         the password and the screen size), add your apps, Install, then restart iDrive with the volume knob. Apps \
-         come off in the same installer. Leave Strobe (MStrobe) and MApps off: they flash the car's outside lights. xDrive and DPF are test versions that change things on the car (xDrive, particle filter).",
+-        "18 apps under My Vehicle, 36 looks: boost, shift light, temperatures, tyres, fault codes, service history, 0-100 timer and more. iDrive 6.",
+-        "Opens its author's own installer on this laptop (checked, unchanged; about 780 MB the first time, so click it once at home). In it: Find car (it fills in \
+-        the password and the screen size), add your apps, Install, then restart iDrive with the volume knob. Apps \
+-        come off in the same installer. Leave Strobe (MStrobe) and MApps off: they flash the car's outside lights. xDrive and DPF are test versions that change things on the car (xDrive, particle filter).",
 -        new: true, btn: Btn::Open("id6-installer", "Open installer")),
++    app!("app-evo-id6", Evo, "ID6 應用程式（自選）", "CalgonDD (Custom-ID6-Apps)", ID6APPS,
++        "My Vehicle 下的 18 個應用程式、36 種外觀：增壓、換檔燈、溫度、胎壓、故障碼、保養紀錄、0-100 計時等。適用 iDrive 6。",
++        "在這台筆電開啟原作者的安裝程式（已驗證、未修改；第一次約 780 MB，請先在家按一次）。在程式中：按 Find car（自動填入密碼和螢幕尺寸），加入應用程式，按 Install，再用音量旋鈕重新啟動 iDrive。移除也在同一個安裝程式。Strobe（MStrobe）和 MApps 不要勾：它們會閃爍車外燈光。xDrive 和 DPF 是會更動車輛設定的測試版（xDrive、微粒濾清器）。",
 +        new: true, btn: Btn::Open("id6-installer", "開啟安裝程式")),
      app!("app-en-aa", EntryNav2, "Android Auto", "Jiraiya43 (EntryNav2-Android-Auto)", ENTRYNAV2,
-         "Android Auto on the EntryNav2 screen.",
-         "Plug the Android phone into the car's USB port. Can sit next to Apple CarPlay. If Android Auto runs, stop it first in \
-@@ -2073,7 +2052,7 @@ static APPS: [AppEntry; 27] = [
-         restart the head unit: answer y. Then the Store tile is under Apps on the screen. Remove takes off everything the \
-         Store put on the head unit (it lists it and asks first). Once a day the Store sends an anonymous usage count: \
-         Store > Settings > Share usage statistics turns it off.",
+-        "Android Auto on the EntryNav2 screen.",
+-        "Plug the Android phone into the car's USB port. Can sit next to Apple CarPlay. If Android Auto runs, stop it first in \
+-        iDrive (Media > Android Auto) before an update. Remove takes its files off and restarts the unit."),
++        "在 EntryNav2 螢幕上使用 Android Auto。",
++        "Android 手機插入車上 USB 埠。可與 Apple CarPlay 並存。更新前若 Android Auto 正在執行，請先在 iDrive 停止（Media > Android Auto）。「移除」會刪除其檔案並重新啟動車機。"),
+     app!("app-en-cp", EntryNav2, "Apple CarPlay", "Oğuz Karcan (EntryNav2-CarPlay)", ENCARPLAY,
+-        "Apple CarPlay on the EntryNav2 screen, over the USB cable. Still being tested by its author.",
+-        "Plug the iPhone into the car's USB port (unlocked, tap Trust). Can sit next to Android Auto. Remove takes its files \
+-        off and restarts the unit.",
++        "透過 USB 傳輸線在 EntryNav2 螢幕上使用 Apple CarPlay。原作者仍在測試中。",
++        "iPhone 插入車上 USB 埠（解鎖並點「信任」）。可與 Android Auto 並存。「移除」會刪除其檔案並重新啟動車機。",
+         new: true, carplay: true, page: Some(crate::encarplay::PROJECT)),
+     app!("app-en-boost", EntryNav2, "BoostDeck", "CallMeLewis (EntryNav-Apps)", ENAPPS,
+-        "Eight live engine readings: boost, air-fuel ratio, temperatures. Made on a B58 engine.",
+-        "Its own check runs first: if it says no (for example: restart the unit first), nothing is installed and you see why. \
+-        After the restart: My Vehicle > BoostDeck. It only reads values. Remove keeps its settings.",
++        "8 項引擎即時數據：增壓、空燃比、溫度。以 B58 引擎開發。",
++        "會先自行檢查：若結果為否（例如需先重啟車機），就不安裝並顯示原因。重啟後：My Vehicle > BoostDeck。只讀取數值。「移除」會保留設定。",
+         new: true, app: Some("boostdeck")),
+     app!("app-en-shift", EntryNav2, "ShiftDeck", "CallMeLewis (EntryNav-Apps)", ENAPPS,
+-        "Rev bar with shift lights, and road speed.",
+-        "Its own check runs first. After the restart: My Vehicle > ShiftDeck. It only reads values. Remove keeps its settings.",
++        "轉速條含換檔燈，以及車速。",
++        "會先自行檢查。重啟後：My Vehicle > ShiftDeck。只讀取數值。「移除」會保留設定。",
+         new: true, app: Some("shiftdeck")),
+-    app!("app-en-codes", EntryNav2, "Engine Fault Codes", "CallMeLewis (EntryNav-Apps)", ENAPPS,
+-        "Read and clear the engine's fault codes on the screen.",
+-        "Its own check runs first. After the restart: My Vehicle > Engine Fault Codes. Clearing deletes the codes in the \
+-        engine computer: read them first. Remove keeps its settings.",
++    app!("app-en-codes", EntryNav2, "引擎故障碼", "CallMeLewis (EntryNav-Apps)", ENAPPS,
++        "在螢幕上讀取與清除引擎故障碼。",
++        "會先自行檢查。重啟後：My Vehicle > Engine Fault Codes。清除會刪掉引擎電腦中的故障碼，請先讀取記下。「移除」會保留設定。",
+         new: true, app: Some("engine-codes")),
+-    app!("app-mgu-ssh", Mgu, "1. Turn SSH on (once per car)", "cauliflowermossgrape (idrive7-8-ssh-root, MGU-SSH)",
++    app!("app-mgu-ssh", Mgu, "1. 開啟 SSH（每台車一次）", "cauliflowermossgrape (idrive7-8-ssh-root, MGU-SSH)",
+         "https://github.com/cauliflowermossgrape/idrive7-8-ssh-root",
+-        "Its author's tool turns root SSH on for good over the ENET cable. Once per head unit: never again after it worked.",
+-        "Opens MGU-SSH (checked, unchanged) as administrator: Windows asks, answer Yes. In it: 1. back up the coding first \
+-        (its preflight, or E-Sys): the flash clears the head unit's coding and its Digital Key pairings. 2. A battery \
+-        charger on the car, ignition on, ENET cable in, then its one-click flow: it flashes, turns SSH on for good and saves \
+-        root's key. 3. Settings reset afterwards? Recode the head unit from your backup (E-Sys). Never run the flash again: \
+-        SSH stopped answering = its Enable (no flash); stuck on the programming screen = its Recovery > exit-prog. Never on \
+-        a head unit that keeps restarting. The key it saves stays in its folder here, and step 2 uses it by itself.",
+-        new: true, btn: Btn::Open("mgu-ssh", "Open SSH tool")),
+-    app!("app-mgu-store", Mgu, "2. mgu Store (every app below)", "Robert Nisipeanu and IterioDev (mgu-store)", MGU_STORE,
+-        "An app store on the car's screen: every app below is picked, installed, updated and removed there.",
+-        "Open installer opens its author's installer in a window of its own (this laptop needs internet). It finds the head \
+-        unit (the car's Wi-Fi hotspot or the ENET cable), signs in with the key step 1 saved (or asks for the key file), \
+-        installs the Store and asks to \
+-        restart the head unit: answer y. Then the Store tile is under Apps on the screen. Remove takes off everything the \
+-        Store put on the head unit (it lists it and asks first). Once a day the Store sends an anonymous usage count: \
+-        Store > Settings > Share usage statistics turns it off.",
 -        new: true, btn: Btn::Pair(("mgu-first-install", "Open installer"), ("mgu-uninstall", "Remove"))),
++        "使用原作者的工具透過 ENET 網路線開啟 root SSH。僅適用 NBT EVO 軟體 007.xxx：程式會先檢查。",
++        "以系統管理員身分開啟 MGU-SSH（已驗證、未修改）：Windows 詢問時選「是」。在工具中：1. 先備份編碼（用其 preflight 或 E-Sys）：刷寫會清除車機編碼和 Digital Key 配對。2. 車輛接上電瓶充電器、開啟電門、接上 ENET 網路線，執行一鍵流程：它會刷寫、永久開啟 SSH 並儲存 root 金鑰。3. 之後設定被重置？用備份重新編碼車機（E-Sys）。絕對不要再刷一次：SSH 沒回應就用它的 Enable（不刷寫）；卡在程式刷寫畫面就用 Recovery > exit-prog。車機不斷重啟時絕對不要使用。它存下的金鑰留在本資料夾，步驟 2 會自動使用。",
++        new: true, btn: Btn::Open("mgu-ssh", "開啟 SSH 工具")),
++    app!("app-mgu-store", Mgu, "2. mgu Store（下列所有應用程式）", "Robert Nisipeanu and IterioDev (mgu-store)", MGU_STORE,
++        "車機螢幕上的應用程式商店：下列應用程式都在裡面挑選、安裝、更新和移除。",
++        "「開啟安裝程式」會在獨立視窗開啟原作者的安裝程式（筆電需要網路）。它會尋找車機（車上 Wi-Fi 熱點或 ENET 網路線），用步驟 1 儲存的金鑰登入（或要求提供金鑰檔），安裝 Store 並詢問是否重啟車機：回答 y。之後螢幕的 Apps 下會出現 Store 圖示。「移除」會刪除 Store 放到車機上的所有內容（會先列出並詢問）。Store 每天傳送一次匿名使用計數：Store > Settings > Share usage statistics 可關閉。",
 +        new: true, btn: Btn::Pair(("mgu-first-install", "開啟安裝程式"), ("mgu-uninstall", "移除"))),
      app!("app-mgu-redline", Mgu, "Redline, G-Force, timers, dyno", "cauliflowermossgrape (idrive7-apps)", IDRIVE7_APPS,
-         "Rev bar and shift lights (also on the HUD), G-meter, 0-100 and drag timers, virtual dyno, brake test, oil warm-up guide.",
-         "In the Store (source idrive7-apps), iDrive 7. They draw at 60 frames a second with their own renderer. Use them \
-@@ -2117,7 +2096,7 @@ impl Unit {
+-        "Rev bar and shift lights (also on the HUD), G-meter, 0-100 and drag timers, virtual dyno, brake test, oil warm-up guide.",
+-        "In the Store (source idrive7-apps), iDrive 7. They draw at 60 frames a second with their own renderer. Use them \
+-        parked or on a closed track.",
++        "轉速條與換檔燈（HUD 也有）、G 值表、0-100 與直線加速計時、虛擬馬力機、煞車測試、暖油指引。",
++        "在 Store 中（來源 idrive7-apps），適用 iDrive 7。以自有繪圖引擎每秒 60 格顯示。請在停車或封閉場地使用。",
+         new: true, btn: Btn::InStore),
+     app!("app-mgu-vitals", Mgu, "M Vitals, Live Data, Service", "cauliflowermossgrape (idrive7-apps)", IDRIVE7_APPS,
+-        "Sport gauges (boost, fuel pressures, timing, misfires, tyres), your own gauge screens and trips, the service items, ZF 8HP gearbox data.",
+-        "In the Store (idrive7-apps), iDrive 7. These only read the car's values.",
++        "運動儀表（增壓、燃油壓力、點火正時、失火、胎壓）、自訂儀表畫面與旅程、保養項目、ZF 8HP 變速箱資料。",
++        "在 Store 中（idrive7-apps），適用 iDrive 7。只讀取車輛數值。",
+         new: true, btn: Btn::InStore),
+     app!("app-mgu-edrive", Mgu, "eDrive", "cauliflowermossgrape (idrive7-apps)", IDRIVE7_APPS,
+-        "Plug-in hybrids: real electric range, battery health, a charge log, live battery power and temperatures.",
+-        "In the Store (idrive7-apps), iDrive 7. It only reads the car's values.",
++        "插電式油電車：實際純電續航、電池健康度、充電紀錄、電池即時功率與溫度。",
++        "在 Store 中（idrive7-apps），適用 iDrive 7。只讀取車輛數值。",
+         new: true, btn: Btn::InStore),
+     app!("app-mgu-scan", Mgu, "Fault Scanner, Engine Config, Ambient", "cauliflowermossgrape (idrive7-apps)", IDRIVE7_APPS,
+-        "Fault codes of every control unit, the exhaust flap by driving mode, ambient light colour by driving mode.",
+-        "In the Store (idrive7-apps), iDrive 7. These send commands to the car: Fault Scanner can clear the fault memory of \
+-        every control unit (read the codes first, it asks twice); Engine Config's exhaust flap comes switched off (Disarmed) \
+-        until you arm it; Ambient sets only the light's colour.",
++        "所有控制模組的故障碼、依駕駛模式控制排氣閥門、依駕駛模式切換氣氛燈顏色。",
++        "在 Store 中（idrive7-apps），適用 iDrive 7。這些會對車輛下指令：Fault Scanner 可清除所有控制模組的故障記憶（請先讀取故障碼，它會詢問兩次）；Engine Config 的排氣閥門功能預設關閉（Disarmed），需自行啟用；Ambient 只設定燈光顏色。",
+         new: true, btn: Btn::InStore),
+     app!("app-mgu-doom", Mgu, "Doom", "cauliflowermossgrape (idrive7-apps)", IDRIVE7_APPS,
+-        "Doom (with the free Freedoom levels) for when you are parked.",
+-        "In the Store (idrive7-apps), iDrive 7. The head unit restarts once at the end of its install, so the game can have \
+-        the iDrive controller.",
++        "Doom（含免費的 Freedoom 關卡），停車時遊玩。",
++        "在 Store 中（idrive7-apps），適用 iDrive 7。安裝結束時車機會重啟一次，讓遊戲能使用 iDrive 控制器。",
+         new: true, btn: Btn::InStore),
+-    app!("app-mgu-maps", Mgu, "Maps on cluster", "Robert Nisipeanu (idrive-apps)", "https://github.com/robertnisipeanu/idrive-apps",
+-        "Your phone's CarPlay or Android Auto map on the instrument cluster, and on the HUD (experimental).",
+-        "In the Store (source idrive-apps), iDrive 7 and 8. Restart the head unit when the Store asks, then in the car's \
+-        settings: Instrument cluster > Central display area > Map view. It patches the head unit's CarPlay program (and \
+-        Android Auto's where it can); Remove in the Store takes the patch off.",
++    app!("app-mgu-maps", Mgu, "地圖顯示在儀表板", "Robert Nisipeanu (idrive-apps)", "https://github.com/robertnisipeanu/idrive-apps",
++        "將手機的 CarPlay 或 Android Auto 地圖顯示在儀表板及 HUD（實驗性）。",
++        "在 Store 中（來源 idrive-apps），適用 iDrive 7 和 8。Store 要求時重啟車機，然後在車輛設定：Instrument cluster > Central display area > Map view。它會修補車機的 CarPlay 程式（可行時也修補 Android Auto）；在 Store 按 Remove 可還原。",
+         new: true, btn: Btn::InStore),
+     app!("app-mgu-more", Mgu, "car-apps, System Monitor", "IterioDev (car-apps), hexlay (idrive7-system-monitor)", "https://github.com/IterioDev/car-apps",
+-        "More apps and tools: car-apps mostly for iDrive 8, System Monitor (the head unit's own load) for iDrive 7.",
+-        "In the Store: both are sources it comes with. Any other GitHub app source can be added in the Store (Sources > Add source).",
++        "更多應用程式與工具：car-apps 主要適用 iDrive 8，System Monitor（顯示車機負載）適用 iDrive 7。",
++        "在 Store 中：兩者都是內建來源。其他 GitHub 應用程式來源可在 Store 新增（Sources > Add source）。",
+         new: true, btn: Btn::InStore),
+ ];
+ 
+@@ -2117,43 +2036,41 @@ impl Unit {
      }
      fn note(self) -> &'static str {
          match self {
 -            Unit::Nbt => "BMW and MINI. ENET cable. SSH closed? Install opens it with a USB stick.",
+-            Unit::Evo => "ENET cable. SSH closed? One of the first two rows turns it on; \
+-                SSH already open: its root password below.",
+-            Unit::EntryNav2 => "ENET cable. SSH must already be open. The app logs in by itself with EntryNav2's default password; another one (from BMW or your SSH unlock): type it below.",
+-            Unit::Mgu => "MGU head unit. Two steps: turn SSH on once (first row), \
+-                then the mgu Store: every app is picked on the car's screen.",
 +            Unit::Nbt => "BMW 與 MINI。使用 ENET 網路線。SSH 未開啟？按「安裝」會用 USB 隨身碟開啟。",
-             Unit::Evo => "ENET cable. SSH closed? One of the first two rows turns it on; \
-                 SSH already open: its root password below.",
-             Unit::EntryNav2 => "ENET cable. SSH must already be open. The app logs in by itself with EntryNav2's default password; another one (from BMW or your SSH unlock): type it below.",
-@@ -2127,7 +2106,7 @@ impl Unit {
++            Unit::Evo => "使用 ENET 網路線。SSH 未開啟？用前兩列其中一個開啟；已開啟：在下方輸入 root 密碼。",
++            Unit::EntryNav2 => "使用 ENET 網路線。SSH 必須已開啟。程式會自動用 EntryNav2 預設密碼登入；若是其他密碼（BMW 或 SSH 解鎖提供），請在下方輸入。",
++            Unit::Mgu => "MGU 車機。兩步驟：先開啟 SSH（第一列，一次即可），再裝 mgu Store：應用程式都在車機螢幕上挑選。",
+         }
      }
      fn years(self) -> &'static str {
          match self {
 -            Unit::Nbt => "iDrive 4, 2013 to 2016", Unit::Evo => "iDrive 5 and 6, 2016 to 2019; some iDrive 4",
-+            Unit::Nbt => "iDrive 4，2013 至 2016 年", Unit::Evo => "iDrive 5 and 6, 2016 to 2019; some iDrive 4",
-             Unit::EntryNav2 => "iDrive 6 Entry, F and G series", Unit::Mgu => "most G series from 2019",
+-            Unit::EntryNav2 => "iDrive 6 Entry, F and G series", Unit::Mgu => "most G series from 2019",
++            Unit::Nbt => "iDrive 4，2013 至 2016 年", Unit::Evo => "iDrive 5 和 6，2016 至 2019 年；部分 iDrive 4",
++            Unit::EntryNav2 => "iDrive 6 Entry, F and G series", Unit::Mgu => "2019 年起的多數 G 系列",
          }
      }
-@@ -2135,12 +2114,12 @@ impl Unit {
+     /// what must be right before the first Install
      fn before(self) -> &'static [&'static str] {
          match self {
              Unit::Nbt => &[
@@ -682,4 +1281,202 @@ index 88352ef..4b71e48 100644
 +                "6. 拔掉隨身碟，插入 iPhone（解鎖狀態），點「信任」。第一次連線最多需 3 分鐘。",
              ],
              Unit::Evo => &[
-                 "1. Windows laptop on its charger, ENET cable to the car's OBD port. Car battery good, ignition ON, iDrive fully started.",
+-                "1. Windows laptop on its charger, ENET cable to the car's OBD port. Car battery good, ignition ON, iDrive fully started.",
+-                "2. iDrive 5 and 6: only for cars where CarPlay ALREADY works, this does NOT activate CarPlay. iDrive 4: NBT Evo ID4 only.",
+-                "3. CarPlay Advanced Settings or Android Auto, one of them at a time: to change, click Remove on the one that is on first.",
+-                "4. SSH must be open: the first two rows turn it on; then type its root password above.",
++                "1. Windows 筆電接上充電器，ENET 網路線接車上 OBD 埠。電瓶狀況良好、開啟電門、iDrive 完全啟動。",
++                "2. iDrive 5 和 6：僅適用 CarPlay 原本就可用的車，本工具不會啟用 CarPlay。iDrive 4：只能用 NBT Evo ID4。",
++                "3. CarPlay Advanced Settings 和 Android Auto 同時只能裝一個：要更換時，先對已安裝的按「移除」。",
++                "4. SSH 必須已開啟：用前兩列的工具開啟，然後在上方輸入 root 密碼。",
+             ],
+             Unit::EntryNav2 => &[
+-                "1. Windows laptop on its charger, ENET cable to the car's OBD port. Car battery good, ignition ON, iDrive fully started.",
+-                "2. Its SSH must already be open: the app tries EntryNav2's default password by itself, or type yours above.",
+-                "3. Android Auto and Apple CarPlay are separate apps, both can be on the car. If Android Auto runs, stop it first in iDrive (Media > Android Auto).",
++                "1. Windows 筆電接上充電器，ENET 網路線接車上 OBD 埠。電瓶狀況良好、開啟電門、iDrive 完全啟動。",
++                "2. SSH 必須已開啟：程式會自動嘗試 EntryNav2 預設密碼，或在上方輸入你的密碼。",
++                "3. Android Auto 和 Apple CarPlay 是獨立的應用程式，可同時安裝。若 Android Auto 正在執行，請先在 iDrive 停止（Media > Android Auto）。",
+             ],
+-            Unit::Mgu => &["Each button opens its author's own installer in a window of its own: it finds the car and asks its questions there."],
++            Unit::Mgu => &["每個按鈕會在獨立視窗開啟原作者的安裝程式：它會尋找車輛並在該視窗詢問問題。"],
+         }
+     }
+     fn short(self) -> &'static str {
+diff --git a/src/main.rs b/src/main.rs
+index a2389ab..f7b643e 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -2378,10 +2378,8 @@ extern "system" {
+     fn SetThreadExecutionState(flags: u32) -> u32;
+ }
+ 
+-const AS_SAID: &str = "Do what the line above says, then click the same button again.";
+-pub(crate) const STUCK: &str = "Do this in order, and stop when it works. 1. Click the same button again. 2. Click Reboot head unit, wait until iDrive has \
+-    started, try again. 3. Restart this laptop, get the newest version of this app, try again. The head unit restarts again and \
+-    again? Install nothing more: click Remove on what you installed last.";
++const AS_SAID: &str = "依照上一行的指示操作，然後再按一次同一個按鈕。";
++pub(crate) const STUCK: &str = "依序操作，成功就停止。1. 再按一次同一個按鈕。2. 按「重新啟動車機」，等 iDrive 啟動完成後再試。3. 重新啟動筆電，取得本程式最新版本後再試。車機不斷重啟？不要再安裝任何東西：對最後安裝的項目按「移除」。";
+ 
+ /// The error's code (README, "Error codes") and what to do next (printed under it; the window shows both).
+ /// The app answers by itself: never send the person to someone.
+@@ -2390,113 +2388,80 @@ pub(crate) fn explain(e: &str) -> (u16, &'static str) {
+     let starts = |k: &str| e.starts_with(k);
+     // first of all: an installer that still runs on the head unit must not be disturbed
+     if has("link dropped while") || has("goes on by itself") {
+-        (28, "The head unit is still working by itself. Do NOT restart it, switch it off or click Install now. Leave the ignition on, wait \
+-         2 minutes, then click Check: it says whether the app is installed.")
++        (28, "車機仍在自行處理中。現在不要重新啟動、不要關閉，也不要按「安裝」。電門保持開啟，等 2 分鐘，再按「檢查」：它會顯示應用程式是否已安裝。")
+     } else if has("car link") || starts("Remote ") {
+         (70, AS_SAID)
+     } else if has("No SSH settings matched") {
+-        (22, "This head unit's SSH is of a kind this app does not know, so nothing was sent to it. iDrive only just started? Wait 2 minutes \
+-         and click Check. The same answer? Get the newest version of this app.")
++        (22, "本程式不認得這台車機的 SSH 類型，因此沒有傳送任何資料。iDrive 才剛啟動？等 2 分鐘再按「檢查」。結果一樣？請取得本程式最新版本。")
+     } else if has("arrived incomplete") && !starts(LINK) || has("did not unpack") && !starts(LINK) || starts("Read back:") || starts("Copy failed")
+         || has("CarPlay file on the head unit is damaged") || has("is not completely installed") {
+         (29, AS_SAID)
+     } else if starts("SD card:") {
+         (62, AS_SAID)
+     } else if e.starts_with("No Radxa found") {
+-        (60, "The Wi-Fi goes onto the card before the Radxa's first start: later it cannot be added here. Card back in this \
+-         laptop, type the Wi-Fi, Make SD card, then card into the Radxa. This laptop must be on the same \
+-         router (a phone hotspot: connect the laptop to it too).")
++        (60, "Wi-Fi 設定必須在 Radxa 第一次啟動前寫入卡片，之後無法在這裡新增。把卡片插回這台筆電，輸入 Wi-Fi，按「製作 SD 卡」，再把卡片插入 Radxa。這台筆電必須在同一個路由器上（若用手機熱點，筆電也要連上它）。")
+     } else if e.starts_with("Wrong Radxa OS image") {
+-        (61, "Card back in this laptop, Make SD card, then steps 2 and 3 again.")
++        (61, "把卡片插回這台筆電，按「製作 SD 卡」，然後重做步驟 2 和 3。")
+     } else if e.starts_with("No gateway answered") {
+-        (19, "The laptop does not see the car: ENET cable in at both ends, ignition on, wait until iDrive has started, then click again. \
+-         Only wanted to restart it? Hold the head unit's power button about 30 s until the screen restarts, or lock the car and keep the key away until it sleeps (10 to 30 minutes).")
++        (19, "筆電偵測不到車輛：確認 ENET 網路線兩端插好、電門開啟，等 iDrive 啟動完成後再按一次。只是想重新啟動車機？按住車機電源鈕約 30 秒直到畫面重啟，或鎖車並讓鑰匙遠離，直到車輛休眠（10 到 30 分鐘）。")
+     } else if has("CIC") || starts("CarPlay was not fully removed") || has("PEM private key") || has("Install CarPlay was not chosen") || has("MFi") || has("certificate") || has("identity.pk8") {
+         // the CIC page: the line above says what to do; no "send logs" (the user fixes it himself)
+-        (50, "Do what the line above says. More answers: CIC page > Common problems and answers.")
++        (50, "依照上一行的指示操作。更多解答：CIC 頁面 > 常見問題。")
+     } else if has("has no CarPlay part") {
+-        (25, "This car's head unit has no working CarPlay, and this package only adds to CarPlay that works. Nothing on this \
+-         head unit changed. Once CarPlay works in the car (iPhone by cable or wireless), come back and click Install.")
++        (25, "這台車機沒有可運作的 CarPlay，而此套件只是在既有 CarPlay 上加功能。車機沒有任何變更。等車上的 CarPlay 可用（iPhone 有線或無線）後，再回來按「安裝」。")
+     } else if has("parts of an NBT EVO") || e.starts_with(crate::nbtevo::NOT_YET) {
+         (23, AS_SAID)
+     } else if e.starts_with(sshopen::ONLINE) && !e.contains("port 31") {
+-        (36, "Nothing is broken by it. Click Reboot head unit, wait until iDrive has started, then click Fix once more. The same answer? \
+-         This head unit does not take the fix: leave it as it is, CarPlay works without it.")
++        (36, "沒有造成任何損壞。按「重新啟動車機」，等 iDrive 啟動完成後，再按一次「修復」。結果一樣？這台車機不接受此修復：維持原狀即可，沒有它 CarPlay 也能運作。")
+     } else if e.starts_with(sshopen::ONLINE) {
+-        (36, "First make SSH work without the unlock file: NBT Open SSH page > Make SSH permanent, then stick out, lock the car and let \
+-         it sleep about 15 minutes. When the status above says port 22, click Fix again.")
++        (36, "請先讓 SSH 不靠解鎖檔也能運作：NBT 開啟 SSH 頁面 > 將 SSH 設為永久啟用，然後拔掉隨身碟，鎖車讓車輛休眠約 15 分鐘。上方狀態顯示連接埠 22 後，再按一次「修復」。")
+     } else if e.starts_with(nbtevo::NO_ID5) {
+-        (21, "Nothing is wrong with the car or the cable. iDrive only just started? Wait 2 minutes and click Check again. The same \
+-         answer? This app is not for this software, and nothing on the head unit changed. For an NBT EVO with iDrive 4 pick \
+-         NBT Evo ID4 in the NBT EVO list.")
++        (21, "車輛和網路線都沒有問題。iDrive 才剛啟動？等 2 分鐘再按「檢查」。結果一樣？本程式不適用於此軟體版本，車機沒有任何變更。若是搭載 iDrive 4 的 NBT EVO，請在 NBT EVO 清單中選 NBT Evo ID4。")
+     } else if e.starts_with(nbtevo::ODD) {
+-        (22, "iDrive only just started? Wait 2 minutes and click Check. The same answer? This app does not know this head unit, so it \
+-         installs nothing on it: nothing on it changed.")
++        (22, "iDrive 才剛啟動？等 2 分鐘再按「檢查」。結果一樣？本程式不認得這台車機，因此不會安裝任何東西：車機沒有任何變更。")
+     } else if has("Nothing was sent") && (has(" is for ") || has("is not for an NBT")) {
+-        (24, "Each app is listed under the head unit it is for. Click Check: the Apps list then shows your head unit first, with \
+-         its own apps. Install one of those. Nothing on the car changed.")
++        (24, "每個應用程式都列在它適用的車機之下。按「檢查」：應用程式清單會優先顯示你的車機和它的應用程式，請從中選擇安裝。車輛沒有任何變更。")
+     } else if e.starts_with(KEY_MISMATCH) {
+-        (17, "The head unit on the cable is not the one whose SSH key was given. On the right car with a changed head unit? \
+-         Clear the SSH key field (or leave out --host-key): the app then shows the new key. Nothing was sent.")
++        (17, "網路線上的車機與指定 SSH 金鑰的車機不同。確定是同一台車但更換過車機？清空 SSH 金鑰欄位（或不加 --host-key），程式會顯示新金鑰。沒有傳送任何資料。")
+     } else if e.starts_with(WIFI_ADAPTER) {
+-        (13, "Coding works through a Wi-Fi ENET adapter, but the head unit's SSH usually does not. Connect a plain ENET cable \
+-         (no Wi-Fi box, no router), ignition on, wait until iDrive has started, then click Check. Still nothing? SSH is not \
+-         open yet: the NBT Open SSH page.")
++        (13, "Wi-Fi ENET 轉接器可以做編碼，但通常無法連上車機的 SSH。請改接一般 ENET 網路線（不經 Wi-Fi 盒或路由器），電門開啟，等 iDrive 啟動完成後按「檢查」。仍然不行？表示 SSH 尚未開啟：請看「NBT 開啟 SSH」頁面。")
+     } else if e.starts_with("No connection") {
+-        (10, "No head unit opened SSH. Most often SSH was never opened on this head unit: a stock NBT has it closed. Open it once: \
+-         the NBT Open SSH page copies the built-in unlock file to a USB stick and shows the iDrive steps (or use FeatureInstaller), \
+-         then try again. Already unlocked? ENET cable in, ignition on, wait until iDrive has fully started, then click Check. \
+-         Restart works without SSH.")
++        (10, "沒有車機開啟 SSH。最常見的原因是這台車機從未開啟過 SSH：原廠 NBT 預設是關閉的。開啟一次即可：「NBT 開啟 SSH」頁面會把內建解鎖檔複製到 USB 隨身碟並顯示 iDrive 操作步驟（或使用 FeatureInstaller），然後再試。已經解鎖過？接上 ENET 網路線、開啟電門，等 iDrive 完全啟動後按「檢查」。「重新啟動車機」不需要 SSH。")
+     } else if e.starts_with(sshopen::NOT_STARTED) || has("did not come back") {
+-        (35, "Nothing was written to the car. You do not need this step for CarPlay: with the stick in, click Install now (it \
+-         works on port 31). This head unit's software may not allow permanent SSH: then keep the stick for the next install.")
++        (35, "沒有寫入任何資料到車上。安裝 CarPlay 不需要這個步驟：隨身碟插著時直接按「安裝」即可（透過連接埠 31）。這台車機的軟體可能不允許永久 SSH：那就保留隨身碟，下次安裝時使用。")
+     } else if has("did not work (the head unit said") || has("NOT stored") || has("Maybe not stored") {
+-        (34, "The head unit refused a step of the SSH setting; the answers are in Details. Nothing harmful was stored. Keep the \
+-         stick in, click Reboot head unit, wait until iDrive has started, then click Make SSH permanent again. Install also \
+-         works on port 31 with the stick in.")
++        (34, "車機拒絕了 SSH 設定中的某個步驟，回應內容在「詳細資訊」。沒有存入任何有害內容。隨身碟保持插著，按「重新啟動車機」，等 iDrive 啟動完成後再按一次「將 SSH 設為永久啟用」。隨身碟插著時，「安裝」也能透過連接埠 31 運作。")
+     } else if e.starts_with("Login failed") {
+-        (16, "A head unit answered, but not with this password. Type the root password that came with your SSH unlock, then try \
+-         again. Don't know it? Do NBT Open SSH's steps 1-3 and leave the stick in: the app then uses the stick's SSH.")
++        (16, "車機有回應，但密碼不正確。請輸入 SSH 解鎖時附的 root 密碼後再試。不知道密碼？執行「NBT 開啟 SSH」的步驟 1 到 3，並保持隨身碟插著：程式會使用隨身碟的 SSH。")
+     } else if has("No SSH settings matched") {
+-        (18, "The head unit's SSH answers but closes every connection. Restart the head unit: hold the volume knob until iDrive goes off and \
+-         starts again (no reaction? Lock the car, key away, 10 to 30 minutes), wait 2 minutes, then click again. SSH from the USB stick (port 31)? Make the stick again on the NBT Open SSH page and \
+-         do its steps 3 and 4 once more.")
++        (18, "車機的 SSH 有回應，但每次連線都被關閉。請重新啟動車機：按住音量旋鈕直到 iDrive 關閉再重啟（沒有反應？鎖車、鑰匙遠離 10 到 30 分鐘），等 2 分鐘後再按一次。使用 USB 隨身碟的 SSH（連接埠 31）？到「NBT 開啟 SSH」頁面重新製作隨身碟，再做一次步驟 3 和 4。")
+     } else if e.starts_with(LINK) || e.starts_with("SSH handshake") {
+-        (18, "The connection to the head unit dropped (cable moved, laptop asleep, ignition off, or the head unit restarted). \
+-         Keep the ignition on, wait until iDrive has started, then click the same button again: what was written already is kept.")
++        (18, "與車機的連線中斷（網路線移動、筆電睡眠、電門關閉，或車機重新啟動）。保持電門開啟，等 iDrive 啟動完成後再按同一個按鈕：已寫入的內容會保留。")
+     } else if e.starts_with("The mgu Store's author") {
+-        (44, "Click Check for updates and get the newest NBT CarPlay, then click the same button again. No newer one yet? Install the Store \
+-         from its own page: github.com/robertnisipeanu/mgu-store. Nothing was sent to the car.")
++        (44, "按「檢查更新」取得最新版 NBT CarPlay，再按同一個按鈕。還沒有新版？從原專案頁面安裝 Store：github.com/robertnisipeanu/mgu-store。沒有傳送任何資料到車上。")
+     } else if e.starts_with("Payload missing") || e.starts_with("Payload damaged") || has("is not the official") || has("before the slots")
+         || starts("Refused, nothing") || starts("Not every app package") {
+-        (33, "The package on this laptop is missing, cut short or not the official one. Put the laptop on the internet (Wi-Fi), then click \
+-         the same button again: it downloads the official package by itself and checks it. Nothing was sent to the car.")
++        (33, "筆電上的套件遺失、不完整或不是官方版本。讓筆電連上網路（Wi-Fi）後再按同一個按鈕：程式會自動下載官方套件並驗證。沒有傳送任何資料到車上。")
+     } else if e.starts_with("Unsupported head unit") || e.starts_with("This is not a QNX") {
+-        (20, "This is not an original NBT (iDrive 4) the CarPlay package runs on (it needs the NBT's own video and media parts). \
+-         NBT EVO and EntryNav2 are found by themselves. iDrive only just started? Wait 2 minutes and click Check.")
++        (20, "這不是 CarPlay 套件支援的原版 NBT（iDrive 4）（它需要 NBT 專有的影像與媒體元件）。NBT EVO 和 EntryNav2 會自動辨識。iDrive 才剛啟動？等 2 分鐘再按「檢查」。")
+     } else if has("gateway") || e.starts_with("nbt_reset failed") || has("refused the reset") || has("reboot failed") || starts("restart failed") || has("HSFZ") {
+-        (19, "The restart did not go through. Restart it by hand: hold the head unit's power button about 30 s until the screen restarts. \
+-         Some cars do not react to it: lock the car, keep the key away until it sleeps (10 to 30 minutes), then ignition on.")
++        (19, "重新啟動沒有成功。請手動重啟：按住車機電源鈕約 30 秒直到畫面重啟。部分車輛沒有反應：鎖車、鑰匙遠離直到車輛休眠（10 到 30 分鐘），再開啟電門。")
+     } else if e.starts_with("Command failed") || starts("Cannot write") && has("(code ") || e.starts_with("Read-back mismatch")
+         || e.starts_with("Could not remove") || has("read-only") || has("could not be made writable") {
+-        (30, "The head unit did not take a write. Click the same button again first. The same answer? Click Reboot head unit, wait until iDrive \
+-         has started, then try once more.")
++        (30, "車機沒有接受寫入。請先再按一次同一個按鈕。結果一樣？按「重新啟動車機」，等 iDrive 啟動完成後再試一次。")
+     } else if has("free space") || has("ot enough space") || has("storage full") {
+-        (31, "The head unit has no room for it, or does not let the app write. Click Reboot head unit, wait until iDrive has started, then try \
+-         again. Still no room? Remove an add-on you do not use.")
++        (31, "車機空間不足，或不允許程式寫入。按「重新啟動車機」，等 iDrive 啟動完成後再試。仍然不足？移除你沒在用的附加功能。")
+     } else if has("This car cannot run it") || has("This car lacks") || has("cannot be installed on this head unit") || starts("Not opened:") || has("cannot work here")
+         || has("is not on this head unit's own disk") {
+-        (26, "This app does not fit this head unit's software, so it was not installed: nothing on the car changed. Trying again will not \
+-         help. Pick another app from the list.")
++        (26, "此應用程式與這台車機的軟體不相容，因此沒有安裝：車上沒有任何變更。重試也沒有用，請從清單挑選其他應用程式。")
+     } else if has("gave no answer") || has("gave no status") || has("did not give its software version") || starts("Could not read the head unit")
+         || starts("Could not copy") {
+-        (27, "The head unit did not answer the way it should. Click Reboot head unit, wait until iDrive has started, then click the same button again.")
++        (27, "車機回應異常。按「重新啟動車機」，等 iDrive 啟動完成後再按同一個按鈕。")
+     } else if !has("the stick") && (has("installer") && (has("stopped") || has("did not finish")) || has("The install stopped") || has("was not installed:") || has("was not removed:")
+         || has("appreset failed") || starts("HUD Plus said")) {
+-        (32, "Do what the line above says. It says nothing to do? Click Reboot head unit, wait until iDrive has started, click Check, and Install \
+-         again only if Check says it is not installed. Stops again? Click Remove and use the car without this app.")
++        (32, "依照上一行的指示操作。沒有指示？按「重新啟動車機」，等 iDrive 啟動完成後按「檢查」，只有在顯示未安裝時才再按「安裝」。又中斷？按「移除」，不要使用此應用程式。")
+     } else if starts("Cancelled") {
+-        (39, "You said no, so nothing was done. Click the button again if you do want it.")
++        (39, "你選擇了否，因此沒有執行任何動作。若要執行，請再按一次按鈕。")
+     } else if starts("The controller log shows") || starts("No iDrive controller log") || has("CarPlay is not installed") || has("never tested together")
+         || starts("Another add-on") || has("(no fallback)") || has("Install with SRM") || has("click Install once more") {
+         (39, AS_SAID)
+@@ -2507,13 +2472,10 @@ pub(crate) fn explain(e: &str) -> (u16, &'static str) {
+     } else if has("USB stick") || has("the stick") || has("The stick") || has("software-update file") {
+         (40, AS_SAID)
+     } else if starts("could not open") || starts("MGU-SSH was not opened") {
+-        (42, "Windows did not start the program. Unzip the whole download into a normal folder (not inside the zip), click again, and answer \
+-         Yes when Windows asks.")
++        (42, "Windows 沒有啟動該程式。把下載的壓縮檔完整解壓縮到一般資料夾（不要在 zip 內執行），再按一次，Windows 詢問時選「是」。")
+     } else if has("cannot save") || has("cannot make") || has("could not be copied to this laptop") || starts("Could not format")
+         || ["annot write", "annot read", "annot remove", "annot open"].iter().any(|k| has(k)) || has("bad drive") {
+-        (41, "This laptop did not let the app use that file or drive. A USB stick or SD card? Take it out, put it in again, try again; full or \
+-         write-protected: use another one. Anything else: unzip the whole download into a normal folder (Desktop or Documents), close other \
+-         windows of this app, check that the disk is not full, then try again.")
++        (41, "筆電不允許程式使用該檔案或磁碟機。若是 USB 隨身碟或 SD 卡：拔出、重新插入後再試；已滿或防寫就換一個。其他情況：將下載檔完整解壓縮到一般資料夾（桌面或文件），關閉本程式的其他視窗，確認磁碟沒有滿，再試一次。")
+     } else if has("ireless CarPlay") {
+         (38, AS_SAID)
+     } else {
