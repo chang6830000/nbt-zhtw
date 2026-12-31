@@ -1,0 +1,16 @@
+name: build-zhTW
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 --branch v1.3.3 https://github.com/kdrcoding/bmw-headunit-carplay src
+      - run: git -C src apply ../zhTW-test1.patch
+      - run: cargo build --release --locked
+        working-directory: src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NBT-CarPlay-zhTW
+          path: src/target/release/NBT-CarPlay.exe
